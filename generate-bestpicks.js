@@ -315,7 +315,7 @@ function calibrationBanner() {
   </div>`;
 }
 
-function buildHtml({ overall, actionable, swing, positional, long, lowrisk }, ctx, regime, macro, tickerUrls) {
+function buildHtml({ elite, overall, actionable, swing, positional, long, lowrisk }, ctx, regime, macro, tickerUrls) {
   CAL = { ok: !!(ctx && ctx.calibrated), basis: (ctx && ctx.calibrationBasis) || null };
   const genTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
   const regimeLabel = regime && regime.isBearMarket ? '🐻 Bear' : '🐂 Bull';
@@ -442,7 +442,7 @@ ${legendHtml('How to read this page (tap to expand)', [
   },
   {
     title: 'Tabs',
-    bodyHtml: '<p><b>Best Overall</b> top 150 by Win Prob. <b>Actionable</b> only stocks with a real trade plan (entry/stop/target). <b>Swing/Positional/Long-term</b> re-rank by the Win Prob computed for that specific holding horizon. <b>Low-risk</b> restricts to low-ATR (≤4%) names.</p>',
+    bodyHtml: '<p><b>Elite</b> is the default — Master ≥80, the only Best Picks bucket with measured 20d α +2.57% / 60d α +6.28% vs Nifty. <b>Best Overall</b> is the diluted top 150 (page-level 20d α −0.66%). <b>Actionable</b> requires a trade plan. Horizon tabs re-rank Win Prob. <b>Low-risk</b> is ATR% ≤4.</p>',
   },
   {
     title: 'Trade Plan column',
@@ -451,7 +451,8 @@ ${legendHtml('How to read this page (tap to expand)', [
 ]).replace('class="legend"', 'class="legend" style="border-top:0"')}
 
 <div class="tabs">
-  <button class="tab-btn active tip" tabindex="0" id="tb-btn-overall" data-tip="Top 150 stocks stack-ranked by Win Prob across the whole universe — the default, broadest view." onclick="tab('overall')">🏆 Best Overall <span>${overall.length}</span></button>
+  <button class="tab-btn active tip" tabindex="0" id="tb-btn-elite" data-tip="Master ≥80. Only this slice beat Nifty on the forward ledger (20d α +2.57%, 60d α +6.28%). Default tab." onclick="tab('elite')">★ Elite <span>${elite.length}</span></button>
+  <button class="tab-btn tip" tabindex="0" id="tb-btn-overall" data-tip="Top 150 by Win Prob across the whole universe. Page-level 20d α is −0.66% — Moderate/Strong names drag Elite's edge." onclick="tab('overall')">🏆 Best Overall <span>${overall.length}</span></button>
   <button class="tab-btn tip" tabindex="0" id="tb-btn-actionable" data-tip="Same ranking, but restricted to stocks that have a real entry/stop/target trade plan — use this list when you're ready to place an order." onclick="tab('actionable')">🎯 Actionable <span>${actionable.length}</span></button>
   <button class="tab-btn tip" tabindex="0" id="tb-btn-swing" data-tip="Ranked by Win Prob computed for a ~2-5 week swing-trade horizon." onclick="tab('swing')">⚡ Swing <span>${swing.length}</span></button>
   <button class="tab-btn tip" tabindex="0" id="tb-btn-positional" data-tip="Ranked by Win Prob computed for a ~4-10 week positional horizon." onclick="tab('positional')">📈 Positional <span>${positional.length}</span></button>
@@ -459,7 +460,8 @@ ${legendHtml('How to read this page (tap to expand)', [
   <button class="tab-btn tip" tabindex="0" id="tb-btn-lowrisk" data-tip="Restricted to low-volatility names (ATR% ≤ 4) — smaller swings, useful if you want steadier positions." onclick="tab('lowrisk')">🛡️ Low-risk <span>${lowrisk.length}</span></button>
 </div>
 
-${tabTable('overall', overall, regime, tickerUrls, false, 'positional')}
+${tabTable('elite', elite, regime, tickerUrls, false, 'positional', 'Elite (Master ≥80) — measured edge vs Nifty')}
+${tabTable('overall', overall, regime, tickerUrls, true, 'positional')}
 ${tabTable('actionable', actionable, regime, tickerUrls, true, 'positional', 'Win Prob ↓ · trade plan required')}
 ${tabTable('swing', swing, regime, tickerUrls, true, 'swing')}
 ${tabTable('positional', positional, regime, tickerUrls, true, 'positional')}
@@ -483,7 +485,7 @@ ${stockActions.researchModalHtml}
 
 <script>
 function tab(id){
-  ['overall','actionable','swing','positional','long','lowrisk'].forEach(function(t){
+  ['elite','overall','actionable','swing','positional','long','lowrisk'].forEach(function(t){
     document.getElementById('tab-'+t).classList.toggle('hidden',t!==id);
     document.getElementById('tb-btn-'+t).classList.toggle('active',t===id);
   });
@@ -613,6 +615,7 @@ function main() {
     return (pb - pa) || ((b.conviction[h] || 0) - (a.conviction[h] || 0)) || (b.master - a.master);
   });
   const overall = byWinProb('positional').slice(0, 150);
+  const elite = byWinProb('positional').filter(s => (s.master || 0) >= 80).slice(0, 80);
   const actionable = byWinProb('positional').filter(s => s._plan != null).slice(0, 80);
   const swing = byWinProb('swing').slice(0, 80);
   const positional = byWinProb('positional').slice(0, 80);
@@ -626,7 +629,7 @@ function main() {
   const tickerUrls = fs.existsSync(tuPath) ? JSON.parse(fs.readFileSync(tuPath, 'utf8')) : {};
 
   if (!fs.existsSync(path.join(__dirname, 'docs'))) fs.mkdirSync(path.join(__dirname, 'docs'));
-  fs.writeFileSync(OUTPUT_PATH, buildHtml({ overall, actionable, swing, positional, long, lowrisk }, ctx, regime, macro, tickerUrls), 'utf8');
+  fs.writeFileSync(OUTPUT_PATH, buildHtml({ elite, overall, actionable, swing, positional, long, lowrisk }, ctx, regime, macro, tickerUrls), 'utf8');
   console.log(`  ✅ Wrote ${OUTPUT_PATH}`);
 
   // Sidecar

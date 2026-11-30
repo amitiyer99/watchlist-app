@@ -481,8 +481,12 @@ function analyzeStock(bars, niftyCloseByDate = null, ticker = null) {
     if (earn.inDrift && earn.score >= 50) earnAdj += 3;
   }
 
+  let typeMult = 1;
+  if (breakoutValid) typeMult = getMult('breakout2', 'BREAKOUT_VALID', 1);
+  else if (volSurgeConfirmed) typeMult = getMult('breakout2', 'VOL_SURGE', 1);
+
   const totalScore = Math.max(0, Math.min(100,
-    Math.round(blockScore * B2_MULT) - extPenalty - failedPenalty - stage4Penalty + dmaAdj + earnAdj));
+    Math.round((blockScore * B2_MULT * typeMult) - extPenalty - failedPenalty - stage4Penalty + dmaAdj + earnAdj)));
 
   let tag, tagClass;
   if      (isStage4Downtrend) { tag = '🛑 Below 200 DMA'; tagClass = 'notready'; }

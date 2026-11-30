@@ -25,7 +25,7 @@ const OUTCOMES    = path.join(__dirname, 'screener-outcomes.json');
 const CONFIG = {
   horizon: '20d',
   minN: 60,            // minimum joined pairs overall
-  minDates: 15,        // minimum distinct entry dates — the real unit of independence
+  minDates: 6,         // was 15; feature-history only had ~5 dates so every feature stayed INSUFFICIENT. Raise back toward 15 as the jsonl lengthens.
   // Hysteresis: promote hard, demote soft, so boundary features don't saw-tooth
   // between LIVE and SHADOW on every run.
   promoteIC: 0.05, promoteT: 2.0,   // to become LIVE

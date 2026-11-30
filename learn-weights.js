@@ -34,9 +34,10 @@ let BP_REGISTRY = [];
 try { BP_REGISTRY = require('./lib/feature-registry').REGISTRY; } catch { /* optional */ }
 
 const CONFIG = {
-  managedScreeners: ['confluence', 'apex', 'triggers', 'breakout2', 'debate'],
+  managedScreeners: ['confluence', 'apex', 'triggers', 'breakout2', 'debate', 'creamy'],
   primaryHorizon:  '20d',
   fallbackHorizon: '5d',
+  screenerHorizon: { creamy: '60d', multibagger: '60d' },
   // Counts are now NON-OVERLAPPING episodes (validate-screeners dedupes daily
   // re-emissions), so thresholds are on honest sample sizes:
   minSamples:      20,     // non-overlapping episodes below which a bucket stays neutral
@@ -121,9 +122,10 @@ function usable(bucket) {
 }
 
 function pickEdge(byKey, screener, signalType) {
-  const pri = byKey.get(`${screener}|${signalType}|${CONFIG.primaryHorizon}`);
+  const primary = (CONFIG.screenerHorizon && CONFIG.screenerHorizon[screener]) || CONFIG.primaryHorizon;
+  const pri = byKey.get(`${screener}|${signalType}|${primary}`);
   if (usable(pri)) {
-    return { edge: pri.medianAlpha, n: effN(pri), horizon: CONFIG.primaryHorizon, discount: 1 };
+    return { edge: pri.medianAlpha, n: effN(pri), horizon: primary, discount: 1 };
   }
   const fb = byKey.get(`${screener}|${signalType}|${CONFIG.fallbackHorizon}`);
   if (usable(fb)) {

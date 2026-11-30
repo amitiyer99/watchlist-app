@@ -272,6 +272,13 @@ function main() {
       result.earningsGate = true;
     }
 
+    // Apply learned Debate type weights (Hot +2.33% 20d α is 1.285×; Contrarian is 0.917×).
+    // These used to sit in screener-weights.json and never change rank.
+    const catKey = 'DEBATE_' + String(result.category || '').toUpperCase();
+    const catMult = getMult('debate', catKey, getMult('debate', '*', 1));
+    result.score = Math.round(result.score * catMult);
+    result.weightMult = catMult;
+
     // Build the consensus label
     const agentSummary = AGENT_KEYS
       .filter(k => votes[k])

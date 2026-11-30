@@ -389,7 +389,9 @@ function writeStats(data) {
     return parseInt(a.horizon) - parseInt(b.horizon);
   });
 
-  // Per-screener "best/worst" summary using 20d horizon (the workhorse comparison)
+  // Per-screener "best/worst" summary using 20d horizon (the workhorse comparison).
+  // Long-horizon products overlay 60d when that bucket has ≥15 entry dates.
+  const LONG_HORIZON = { multibagger: '60d', creamy: '60d' };
   const summary = {};
   for (const s of stats) {
     if (s.signalType !== '*' || s.horizon !== '20d') continue;
@@ -399,11 +401,28 @@ function writeStats(data) {
     summary[s.screener] = {
       count: s.count,
       entryDates: s.entryDates,
+      flagHorizon: '20d',
       hitRate20d: s.hitRate,
       medianAlpha20d: s.medianAlpha,
       medianRet20d: s.medianRet,
       flag: !enoughDates ? 'INSUFFICIENT'
             : s.medianAlpha != null && s.medianAlpha < -2 ? 'DEMOTE'
+            : s.medianAlpha != null && s.medianAlpha > 2 ? 'PROMOTE'
+            : 'NEUTRAL',
+    };
+  }
+  for (const s of stats) {
+    const want = LONG_HORIZON[s.screener];
+    if (!want || s.signalType !== '*' || s.horizon !== want) continue;
+    if (s.entryDates < 15) continue;
+    summary[s.screener] = {
+      count: s.count,
+      entryDates: s.entryDates,
+      flagHorizon: want,
+      hitRate20d: s.hitRate,
+      medianAlpha20d: s.medianAlpha,
+      medianRet20d: s.medianRet,
+      flag: s.medianAlpha != null && s.medianAlpha < -2 ? 'DEMOTE'
             : s.medianAlpha != null && s.medianAlpha > 2 ? 'PROMOTE'
             : 'NEUTRAL',
     };

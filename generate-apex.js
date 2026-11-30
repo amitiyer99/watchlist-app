@@ -15,8 +15,17 @@ const alertSystem = require('./alert-system');
 const { getMult } = require('./lib/weights');
 const { TOOLTIP_CSS, legendHtml } = require('./lib/page-help');
 
-// Reliability multiplier from realized APEX forward returns (neutral 1.0 until learned).
-const APEX_MULT = getMult('apex', '*', 1);
+// Reliability multiplier from realized APEX forward returns. Frozen at 1.0 while
+// the 20d sample is INSUFFICIENT (<15 entry dates) — a 0.989 nudge on 8 dates is noise.
+function apexMult() {
+  try {
+    const stats = JSON.parse(fs.readFileSync(path.join(__dirname, 'docs', 'screener-stats.json'), 'utf8'));
+    const s = stats && stats.summary && stats.summary.apex;
+    if (!s || s.entryDates < 15 || s.flag === 'INSUFFICIENT') return 1;
+  } catch { /* no stats yet */ }
+  return getMult('apex', '*', 1);
+}
+const APEX_MULT = apexMult();
 
 const OUTPUT_PATH          = path.join(__dirname, 'docs', 'apex.html');
 const WATCHLIST_PATH       = path.join(__dirname, 'my-watchlists.json');

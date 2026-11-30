@@ -56,6 +56,11 @@ done
 
 run_optional generate-rocket.js || WARN_FAILED=1
 
+# Parallel generators all call appendOutcomes(). If the lock wait used to expire,
+# the last writer silently dropped Multibagger rows (zero MBF lines in a 76k ledger).
+# Re-stamp from the sidecar after the stampede so today's MBF names always land.
+run_optional generate-multibagger.js --outcomes-only || WARN_FAILED=1
+
 # Phase 4 — depends on breakout2 sidecars & screeners
 run generate-triggers.js || CRITICAL_FAILED=1
 run generate-alerts.js || CRITICAL_FAILED=1

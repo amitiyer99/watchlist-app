@@ -1122,8 +1122,61 @@ document.addEventListener('DOMContentLoaded', function(){
 </html>`;
 }
 
+function appendMbfOutcomes(stocks) {
+  try {
+    const { appendOutcomes, todayIST } = require('./lib/outcomes');
+    const { loadRegime } = require('./lib/regime');
+    const regime = loadRegime();
+    const date = todayIST();
+    const rows = (stocks || []).filter(s => {
+      const total = s.mbfTotal != null ? s.mbfTotal : s.score;
+      return total != null && total >= 55;
+    }).map(s => {
+      const total = s.mbfTotal != null ? s.mbfTotal : s.score;
+      const labels = (s.badges || []).map(b => (typeof b === 'string' ? b : b.label));
+      const cm = labels.some(l => l === 'Compounding Machine');
+      const sweet = labels.some(l => l === 'Sweet Spot');
+      const signalType = total >= 75 ? 'MBF_EXTENDED'
+        : cm ? 'MBF_COMPOUNDER'
+        : sweet ? 'MBF_SWEET'
+        : 'MBF_SOLID';
+      return {
+        date, screener: 'multibagger', signalType,
+        ticker: s.ticker, name: s.name, sector: s.sector,
+        entry: s.price, pivot: null, stop: null, target: null, rr: null, sizePct: null,
+        score: total,
+        regime: regime && regime.isBearMarket ? 'BEAR' : 'BULL',
+        extras: { qualityScore: s.qualityScore, badges: labels },
+      };
+    });
+    if (!rows.length) {
+      console.warn('  Outcomes (multibagger): no names with MBF ≥ 55 — nothing appended');
+      return;
+    }
+    const lg = appendOutcomes(rows);
+    console.log(`  Outcomes (multibagger): +${lg.added} added (${lg.skipped} dupes/skipped, ${lg.total} total, ${rows.length} eligible)`);
+  } catch (e) {
+    console.warn('  Outcome ledger append failed:', e.message);
+  }
+}
+
+function appendMbfFromSidecar() {
+  const p = path.join(__dirname, 'docs', 'multibagger-tickers.json');
+  if (!fs.existsSync(p)) {
+    console.warn('  --outcomes-only: missing docs/multibagger-tickers.json');
+    return;
+  }
+  const all = JSON.parse(fs.readFileSync(p, 'utf8'));
+  appendMbfOutcomes(Array.isArray(all) ? all : []);
+}
+
 // ─────── Main ───────
 async function main() {
+  if (process.argv.includes('--outcomes-only')) {
+    appendMbfFromSidecar();
+    return;
+  }
+
   const start = Date.now();
 
   console.log('Step 1: Fetching all stocks from Tickertape screener...');
@@ -1258,32 +1311,7 @@ async function main() {
   }));
   fs.writeFileSync(path.join(__dirname, 'docs', 'multibagger-tickers.json'), JSON.stringify(mbfSidecar), 'utf8');
 
-  try {
-    const { appendOutcomes, todayIST } = require('./lib/outcomes');
-    const { loadRegime } = require('./lib/regime');
-    const regime = loadRegime();
-    const date = todayIST();
-    const rows = mbfStocks.filter(s => s.mbfTotal >= 55).map(s => {
-      const cm = (s.badges || []).some(b => b.label === 'Compounding Machine');
-      const sweet = (s.badges || []).some(b => b.label === 'Sweet Spot');
-      const signalType = s.mbfTotal >= 75 ? 'MBF_EXTENDED'
-        : cm ? 'MBF_COMPOUNDER'
-        : sweet ? 'MBF_SWEET'
-        : 'MBF_SOLID';
-      return {
-        date, screener: 'multibagger', signalType,
-        ticker: s.ticker, name: s.name, sector: s.sector,
-        entry: s.price, pivot: null, stop: null, target: null, rr: null, sizePct: null,
-        score: s.mbfTotal,
-        regime: regime && regime.isBearMarket ? 'BEAR' : 'BULL',
-        extras: { qualityScore: s.qualityScore, badges: (s.badges || []).map(b => b.label) },
-      };
-    });
-    const lg = appendOutcomes(rows);
-    console.log(`  Outcomes (multibagger): +${lg.added} added (${lg.skipped} dupes/skipped, ${lg.total} total)`);
-  } catch (e) {
-    console.warn('  Outcome ledger append failed:', e.message);
-  }
+  appendMbfOutcomes(mbfStocks);
 
   console.log(`\nDone — ${mbfStocks.length} candidates, ${high} high-conviction opportunities`);
 }

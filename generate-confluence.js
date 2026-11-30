@@ -19,6 +19,7 @@ const INST_WINDOW_DAYS = 90;
 const INST_USS_BONUS = { BOTH: 8, FII: 4, DII: 4 };
 
 // Map confluence source ids -> outcome-ledger screener keys (only these have stats).
+// Trending Value is intentionally absent: local 20d ledger is DEMOTE (−2.27% α). Do not add it.
 const SRC_STATS_KEY = { breakout: 'breakout2', apex: 'apex' };
 
 const OUTPUT_PATH = path.join(__dirname, 'docs', 'confluence.html');

@@ -76,6 +76,26 @@ const FACTORS = [
     note: 'Currently worth 0 points; the quiet base is worth 22.',
   },
   {
+    key: 'volDryUp', label: 'Volume dry-up in the base (5d < 70% of 50d)', intent: +1, weightId: 'volDryUp',
+    value: r => r.extras && r.extras.volDryUp,
+    bucket: v => v == null ? null : v ? 'B dry-up' : 'A no dry-up',
+    order: ['A no dry-up', 'B dry-up'],
+    note: 'Worth 22 points in the breakout2 score. Logged in extras since the extras expansion.',
+  },
+  {
+    key: 'accum', label: 'Accumulation (RS-line 52w high or U/D vol ≥ 1.2)', intent: +1, weightId: 'accum',
+    value: r => {
+      if (!r.extras) return null;
+      if (r.extras.rsLineNewHigh != null || r.extras.udVolRatio50 != null) {
+        return !!(r.extras.rsLineNewHigh || (r.extras.udVolRatio50 != null && r.extras.udVolRatio50 >= 1.2));
+      }
+      return null;
+    },
+    bucket: v => v == null ? null : v ? 'B accum' : 'A none',
+    order: ['A none', 'B accum'],
+    note: 'RS-line + U/D volume bonus. Missing extras (old rows) are excluded, not scored as fail.',
+  },
+  {
     key: 'atrPct', label: 'Volatility (ATR14 as % of price)', intent: -1, weightId: 'atrTight',
     value: r => (r.extras && r.extras.atr14 != null && r.entry > 0) ? (r.extras.atr14 / r.entry) * 100 : null,
     bucket: v => v == null ? null : v >= 6 ? 'D 6%+' : v >= 4 ? 'C 4-6%' : v >= 2.5 ? 'B 2.5-4%' : 'A <2.5%',

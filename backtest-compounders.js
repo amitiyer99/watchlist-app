@@ -10,7 +10,8 @@
 
 const fs   = require('fs');
 const path = require('path');
-const { makeClient } = require('./lib/yahoo');
+const { makeClient, history } = require('./lib/yahoo');
+const EX = require('./lib/exchange');
 const yf = makeClient();
 
 const SIDECAR     = path.join(__dirname, 'docs', 'multibagger-tickers.json');
@@ -48,9 +49,8 @@ async function loadBars(ticker) {
   const p1 = new Date(Date.now() - Math.round(YEARS * 365.25 + 40) * 86400000);
   let rows;
   try {
-    rows = await yf.historical(ticker.includes('^') ? ticker : ticker + '.NS', {
-      period1: p1, period2: p2, interval: '1d',
-    }, { fetchOptions: { signal: AbortSignal.timeout(20000) } });
+    const symbol = ticker.includes('^') ? ticker : EX.yahooSymbol(ticker);
+    rows = await history(yf, symbol, { period1: p1, period2: p2, interval: '1d' });
   } catch (e) {
     console.warn(`  history failed ${ticker}: ${e.message}`);
     return null;
@@ -143,6 +143,76 @@ function summarize(label, rows, nifty) {
 
 function round1(v) { return v == null || isNaN(v) ? null : Math.round(v * 10) / 10; }
 
+function idxOnOrBefore(bars, date) {
+  if (!bars || !bars.length) return -1;
+  let lo = 0, hi = bars.length - 1, ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (bars[mid].date <= date) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+
+function retAsOf(bars, tIdx, lookback, skip = 0) {
+  const end = tIdx - skip;
+  const start = end - lookback;
+  if (end < 0 || start < 0) return null;
+  const a = bars[end].close, b = bars[start].close;
+  if (!b) return null;
+  return ((a / b) - 1) * 100;
+}
+
+function fwdFrom(bars, tIdx, hold) {
+  const j = tIdx + hold;
+  if (tIdx < 0 || j >= (bars || []).length) return null;
+  const a = bars[j].close, b = bars[tIdx].close;
+  if (!b) return null;
+  return ((a / b) - 1) * 100;
+}
+
+// Freeze momentum at T (6M return, no 1Y in the rank), hold 252 trading days forward.
+// Sidecar membership is still today's universe (look-ahead on WHO is in the list);
+// the ranking used to judge 1Y is not today's MBF score.
+function walkForward(rows, niftyBars) {
+  if (!niftyBars || niftyBars.length < 800) return null;
+  const hold = 252;
+  const freezeOffsets = [252, 378, 504];
+  const last = niftyBars.length - 1;
+  const freezes = [];
+  for (const off of freezeOffsets) {
+    const tIdxN = last - off;
+    if (tIdxN < 130) continue;
+    const asOf = niftyBars[tIdxN].date;
+    const niftyFwd = fwdFrom(niftyBars, tIdxN, hold);
+    const scored = [];
+    for (const r of rows) {
+      if (!r.bars) continue;
+      const ti = idxOnOrBefore(r.bars, asOf);
+      const mom = retAsOf(r.bars, ti, 126, 0);
+      const fwd = fwdFrom(r.bars, ti, hold);
+      if (mom == null || fwd == null) continue;
+      scored.push({ ticker: r.ticker, mom, fwd, quality: r.qualityScore, mbf: r.score });
+    }
+    if (scored.length < 20) continue;
+    scored.sort((a, b) => b.mom - a.mom);
+    const nTop = Math.max(10, Math.round(scored.length * 0.25));
+    const top = scored.slice(0, nTop);
+    const byQ = scored.filter(s => s.quality != null).sort((a, b) => (b.quality || 0) - (a.quality || 0)).slice(0, nTop);
+    const medFwd = (arr) => median(arr.map(x => x.fwd));
+    const mTop = medFwd(top);
+    const mQ = byQ.length ? medFwd(byQ) : null;
+    freezes.push({
+      asOf, nUniverse: scored.length, nTop,
+      niftyFwd1y: round1(niftyFwd),
+      topMomMedFwd1y: round1(mTop),
+      topMomAlpha: round1(mTop != null && niftyFwd != null ? mTop - niftyFwd : null),
+      topQualityMedFwd1y: round1(mQ),
+      topQualityAlpha: round1(mQ != null && niftyFwd != null ? mQ - niftyFwd : null),
+    });
+  }
+  return { method: 'momentum and quality rank as-of T, 252d hold; universe is today\'s sidecar', freezes };
+}
+
 async function main() {
   const { max } = parseArgs();
   if (!fs.existsSync(SIDECAR)) {
@@ -179,9 +249,11 @@ async function main() {
         ticker: s.ticker,
         name: s.name,
         score: s.score,
+        qualityScore: s.qualityScore,
         badges: (s.badges || []).map(b => b.label || b),
         bucket: bucketOf(s.score || 0),
         compounding: (s.badges || []).some(b => (b.label || b) === 'Compounding Machine'),
+        bars,
         ret,
       };
     }));
@@ -216,10 +288,19 @@ async function main() {
     );
   }
 
+  const wf = walkForward(rows, niftyBars);
+  if (wf && wf.freezes.length) {
+    console.log('\n=== Walk-forward (rank at T by 6M momentum / today\'s quality, hold 1Y) ===');
+    for (const f of wf.freezes) {
+      console.log(`  ${f.asOf}  mom-top α ${fmt(f.topMomAlpha)}  quality-top α ${fmt(f.topQualityAlpha)}  nifty ${fmt(f.niftyFwd1y)}  n=${f.nUniverse}`);
+    }
+  }
+
   const report = {
     generatedAt: new Date().toISOString(),
-    caveat: 'Current MBF includes 1Y momentum, so 1Y bucket gaps are partly circular. Prefer 2Y/3Y.',
+    caveat: 'Lookback buckets still use today\'s MBF (1Y is circular). Prefer 2Y/3Y and the walkForward block (momentum frozen at T).',
     nifty,
+    walkForward: wf,
     summaries,
     sample: rows.slice(0, 15).map(r => ({
       ticker: r.ticker, score: r.score, bucket: r.bucket,

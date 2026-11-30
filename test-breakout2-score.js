@@ -33,7 +33,8 @@ function loadAnalyzer() {
     require, console, module: {}, __dirname,
     SIGCFG: require('./lib/signal-config').resolve(),
     B2_MULT: 1,
-    B2W: () => 1,                            // neutral weights unless a test overrides
+    B2W: () => 1,
+    getMult: () => 1,                            // neutral weights unless a test overrides
     sma: (a, p) => a.length >= p ? a.slice(-p).reduce((x, y) => x + y, 0) / p : null,
     avg: a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null,
     atrWilder: null, computeRSValue: null,
