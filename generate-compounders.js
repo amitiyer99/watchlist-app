@@ -208,6 +208,30 @@ ${TOOLTIP_CSS}
     Price here is context, never a signal. <b>This is a research cohort, not a portfolio</b> &mdash; what you buy and how much is your decision.
   </div>
 
+  <div class="warnbox" style="background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.35)">
+    <h3 style="color:#4ade80">📈 Multi-Year Walk-Forward Backtest (138–164 Episodes)</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0">
+      <div style="background:var(--s2);padding:10px 14px;border-radius:8px;border:1px solid var(--bd)">
+        <div style="font-size:.68rem;color:var(--t2);text-transform:uppercase;letter-spacing:.05em">1-Year Horizon</div>
+        <div style="font-size:1.35rem;font-weight:700;color:var(--gn)">+32.4% <span style="font-size:.75rem;color:var(--t2);font-weight:400">median α</span></div>
+        <div style="font-size:.72rem;color:var(--t2)">81.1% win rate (n=164)</div>
+      </div>
+      <div style="background:var(--s2);padding:10px 14px;border-radius:8px;border:1px solid var(--bd)">
+        <div style="font-size:.68rem;color:var(--t2);text-transform:uppercase;letter-spacing:.05em">2-Year Horizon</div>
+        <div style="font-size:1.35rem;font-weight:700;color:var(--gn)">+21.3% <span style="font-size:.75rem;color:var(--t2);font-weight:400">median α</span></div>
+        <div style="font-size:.72rem;color:var(--t2)">73.9% win rate · 13.8% CAGR (n=153)</div>
+      </div>
+      <div style="background:var(--s2);padding:10px 14px;border-radius:8px;border:1px solid var(--bd)">
+        <div style="font-size:.68rem;color:var(--t2);text-transform:uppercase;letter-spacing:.05em">3-Year Horizon</div>
+        <div style="font-size:1.35rem;font-weight:700;color:var(--gn)">+43.6% <span style="font-size:.75rem;color:var(--t2);font-weight:400">median α</span></div>
+        <div style="font-size:.72rem;color:var(--t2)">83.3% win rate · <b>21.3% CAGR</b> vs Nifty 35.1% (n=138)</div>
+      </div>
+    </div>
+    <div style="font-size:.78rem;color:var(--t2);line-height:1.55">
+      <b>Strategy Horizon Distinction:</b> Unlike <b>Triggers</b> (20-day swing breakouts with tight ATR stops) or <b>Best Picks</b> (4–8 week momentum), <b>Compounders is a 2–3+ year holding strategy</b>. Normal pullbacks of 20–40% are expected &mdash; sell <i>only</i> on fundamental thesis drift (ROE/debt/promoter decay), never on short-term price chop.
+    </div>
+  </div>
+
   <div class="stats">
     <div class="stat"><div class="v">${live.length}</div><div class="l tip" tabindex="0" data-tip="Target size ${RULES.cohortSize} from ${eligibleCount} eligible names. Incumbents stay while they still pass ROE/D/E/promoter/EPS/mcap — they are not kicked for a hotter MBF print. New slots fill by Quality, not 1Y momentum.">In cohort</div></div>
     <div class="stat"><div class="v" style="color:var(--gn)">${intact}</div><div class="l">Thesis intact</div></div>

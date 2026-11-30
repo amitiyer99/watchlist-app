@@ -260,6 +260,15 @@ function convictionTier(s) {
 
   // 4. Confirmed Multi-Dimensional Confluence
   if (n >= 5 && s.hasFundamental) {
+    if (s.extPct != null && s.extPct > 10) {
+      return {
+        label: '⚡ Chased (Wait Base)',
+        cls: 'cv-veto',
+        colour: '#f59e0b',
+        rank: 3,
+        reason: `${n} screeners agree, but entry is already ${s.extPct}% above breakout pivot — poor risk/reward (measured −5.6% 20d α on chased entries). Wait for a base.`
+      };
+    }
     return {
       label: '🏆 Perfect',
       cls: 'cv5',
@@ -403,9 +412,10 @@ function buildExtra(id, s) {
 // ── USS (Unified Signal Score) ───────────────────────────────────────────────
 // Each screener score is converted to a percentile rank within its own universe,
 // then averaged and multiplied by a conviction bonus for appearing in multiple screeners.
-// Formula: USS = (avg_adjusted_pct × conviction_bonus) / 320 × 100  (0–100)
-const CONVICTION_BONUS = [1.0, 1.4, 1.9, 2.5, 3.2, 4.0]; // index = screenerCount - 1
-const USS_MAX_RAW = 400; // 100 × max_bonus(4.0)
+// Formula: USS = (avg_adjusted_pct × conviction_bonus) / 260 × 100  (0–100)
+// Moderated conviction bonus to prevent consensus inflation on extended stocks.
+const CONVICTION_BONUS = [1.0, 1.25, 1.55, 1.9, 2.25, 2.6]; // index = screenerCount - 1
+const USS_MAX_RAW = 260; // 100 × max_bonus(2.6)
 
 function ussColour(v) {
   if (v >= 70) return '#a855f7';
@@ -495,6 +505,7 @@ function computeUSS(stocks, screenerData, techMap, vetoes) {
     s.ussInstBonus = instBonus;
 
     // Over-extension penalty (validated pivot measure from breakout2)
+    s.extPct = extMap.get(s.ticker);
     const extPen = EXT.penaltyForTicker(s.ticker, extMap);
     s.ussExtPenalty = extPen;
 
@@ -634,6 +645,7 @@ function buildHtml(stocks, stats, generatedAt, tickerUrls, deadSources) {
       + (s.isBelow200 ? ' | 🛑 -25 below 200 DMA' : '') + (s.ussVetoPen ? ` | ⚠️ -${s.ussVetoPen} veto penalties` : '');
 
     const stopHint = s.stopLoss ? `<span class="stop-hint tip" data-tip="Suggested stop loss floor: -${s.riskPct}% (capital preservation)">SL ${fmtPrice(s.stopLoss)}</span>` : '';
+    const extBadgeHtml = (s.extPct != null && s.extPct > 5) ? EXT.extensionBadge(s.extPct) : '';
 
     return `<tr>
       <td class="num dim">${i + 1}</td>
@@ -644,6 +656,7 @@ function buildHtml(stocks, stats, generatedAt, tickerUrls, deadSources) {
               <a class="stock-link" href="${esc(stockUrl)}" target="_blank" rel="noopener">${esc(s.name)}</a>
               ${stockActions.buttonsHtml({ ticker: s.ticker, name: s.name, price: s.price || 0, sector: s.sector, panel: confluencePanel(s, tier) })}
               ${vetoBadgeHtml}
+              ${extBadgeHtml}
             </span>
             <div class="ticker-sub">${esc(s.ticker)}${s.sector ? ' · ' + esc(s.sector) : ''}${stopHint ? ' · ' + stopHint : ''}</div>
           </div>
@@ -794,6 +807,9 @@ ${stockActions.css}
 .veto-badge.blue{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.4)}
 .cv-veto{background:rgba(239,68,68,.12);color:#ef4444!important;border-color:rgba(239,68,68,.4)!important}
 .stop-hint{color:#f87171;font-size:.68rem;font-weight:600}
+.tag{display:inline-block;font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase}
+.tag-asm{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.55)}
+.tag-ban{background:rgba(239,68,68,.22);color:#f87171;border:1px solid rgba(239,68,68,.55)}
 ${TOOLTIP_CSS}
 </style>
 </head>

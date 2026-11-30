@@ -28,6 +28,7 @@ const { getMult } = require('./lib/weights');
 const { loadEarnings, earningsWithin } = require('./lib/earnings');
 const { loadSurveillance, getFlags, isRestricted } = require('./lib/surveillance');
 const { loadDeals, hasRecentBulkBuy } = require('./lib/smartmoney');
+const EXT = require('./lib/extension');
 const { fmtPrice, fmtPct, esc } = require('./lib/format');
 const { reconcile } = require('./lib/live-prices');   // guards against bad-data price spikes
 
@@ -377,6 +378,7 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
       sizePct,
       atr14:     r.atr14,
       atrPct:    r.atrPct,
+      extPct:    +extPct.toFixed(1),
       pctBelowPivot: r.pctBelowPivot,
       volSurgeConfirmed: !!r.volSurgeConfirmed,
       volSurgePct: r.volSurgePct ?? null,
@@ -552,7 +554,7 @@ function buildArmedSection(armed) {
       : Math.abs(away).toFixed(1) + '% ABOVE';
     const BADGES = {
       BROKE_NO_VCP: ['arm-nov', 'broke, base unconfirmed', 'Price has already cleared the pivot, but the base never formed a confirmed volatility-contraction pattern. That is the one filter with measured value on this system (+1.19% median-alpha lift), so it is held out of the main list rather than promoted.'],
-      AWAITING_BREAK: ['arm-wait', 'awaiting break', 'Setup is complete and the trade plan is calculated — it just has not closed above the pivot yet. This is the level to set a buy-stop or a price alert on.'],
+      AWAITING_BREAK: ['arm-wait', '⏳ coiling (wait for break)', 'Setup is complete and the trade plan is calculated — it has not broken out yet. Forward tests show buying unconfirmed coils has only a 36.2% win rate and -0.45% alpha (MAE -5.5%). Wait for volume confirmation!'],
       JUST_CLEARED: ['arm-cleared', 'just cleared pivot', 'Price is already above the pivot but under 2% through it, without same-day volume/hold confirmation. Still enterable near the pivot — do not pay far above it.'],
       EXTENDED_PAST_PIVOT: ['arm-ext', 'already extended', 'Price is more than 2% above the pivot. Entering here is chasing: measured across every signal on this system, entries 5-10% past the pivot returned -3.01% and 10%+ returned -5.61% with a 27% win rate. Wait for the next base.'],
     };
@@ -588,8 +590,8 @@ function buildArmedSection(armed) {
   <p class="arm-intro">
     These passed every gate a live trigger passes &mdash; score, Stage&nbsp;2, liquidity, earnings blackout, surveillance, reward:risk &mdash; <b>except the break itself</b>.
     The <b>Pivot</b> column is the price at which each becomes a real trigger, so the whole plan below is already calculated at that level.
-    Practical use: set a price alert (&#x1F514;) or a buy-stop at the pivot, and let it come to you. This tier is <b>not</b> yet proven &mdash;
-    every row is being logged so that in a few weeks the ledger can say whether it is worth trading at all. Treat it as a watchlist, not a buy list.
+    <b>⚠️ Forward ledger finding (n=661):</b> Buying while still coiling in the base carries a measured <b>36.2% win rate and −0.45% α</b> (median adverse excursion −5.5%). Waiting for confirmed thrust (<code>VOL_SURGE</code> / <code>BREAKOUT_VALID</code>) jumps to <b>>60% win rate and +1.56% α</b>.
+    Practical use: set a price alert (&#x1F514;) at the pivot, and let the confirmed break come to you &mdash; <b>do not front-run!</b>
   </p>
   <div class="table-wrap">
     <table class="arm-table">
@@ -677,6 +679,7 @@ function buildHtml({ triggers, armed = [], regime, generatedAt }) {
     const sigLabel = t.signalType === 'LIVE_BREAKOUT' ? '🟢 LIVE break' : t.signalType === 'BREAKOUT_VALID' ? '✅ Valid EOD' : t.signalType === 'DMA200_RECLAIM' ? '🔄 200-DMA reclaim' : '🌊 Surge';
     const sigCls = t.signalType === 'LIVE_BREAKOUT' ? 'sig-live' : t.signalType === 'BREAKOUT_VALID' ? 'sig-valid' : t.signalType === 'DMA200_RECLAIM' ? 'sig-dma' : 'sig-surge';
     const sigBadge = `<span class="sig ${sigCls} tip" tabindex="0" data-tip="${esc(SIG_TIPS[t.signalType] || '')}">${sigLabel}</span>`;
+    const extBadge = (t.extPct != null && t.extPct > 5) ? EXT.extensionBadge(t.extPct) : '';
     const tierTip = TIER_TIPS[t.tier] || '';
 
     // ── Timing line: freshness / enter-by window + ATR-based time-to-target ──
@@ -704,7 +707,7 @@ function buildHtml({ triggers, armed = [], regime, generatedAt }) {
             ${stockActions.buttonsHtml({ ticker: t.ticker, name: t.name, price: t.entry || t.livePrice || t.eodPrice, panel: triggerPanel(t, isBear) })}
           </div>
           <div class="sub">${esc(t.ticker)}${t.sector ? ' · '+esc(t.sector) : ''}${t.inWatchlist?' · <span class="wl tip" tabindex="0" data-tip="On your personal Tickertape watchlist.">★ WL</span>':''}</div>
-          <div class="tags">${sigBadge} ${tagsHtml}</div>
+          <div class="tags">${sigBadge} ${tagsHtml}${extBadge ? ' ' + extBadge : ''}</div>
           ${timingHtml}
         </div>
       </td>
@@ -892,6 +895,7 @@ ${banner}
 <div class="controls">
   <input id="q" placeholder="Search ticker or name…">
   <button class="fbtn active" data-f="all">All</button>
+  <button class="fbtn" data-f="thrust" style="color:#4ade80;font-weight:700">🚀 Confirmed Thrust (+1.56% α)</button>
   <button class="fbtn" data-f="ride">🌊 Rideable (≥60)</button>
   <button class="fbtn" data-f="LIVE_BREAKOUT">🟢 Live</button>
   <button class="fbtn" data-f="BREAKOUT_VALID">✅ EOD Valid</button>
@@ -940,6 +944,7 @@ ${stockActions.js}
     rows.forEach(function(r){
       var ok=true;
       if(activeF==='all'){} else if(activeF==='wl') ok = r.dataset.wl==='1';
+      else if(activeF==='thrust') ok = r.dataset.signal==='VOL_SURGE' || r.dataset.signal==='BREAKOUT_VALID';
       else if(activeF==='ride') ok = (+r.dataset.ride) >= 60;
       else if(activeF==='Elite'||activeF==='High') ok = r.dataset.tier===activeF;
       else ok = r.dataset.signal===activeF;

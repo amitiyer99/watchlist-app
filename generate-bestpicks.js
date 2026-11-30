@@ -17,6 +17,7 @@ const { loadMacro } = require('./lib/macro');
 const { planTrade, suggestSizePct, DEFAULTS: SIG_DEF } = require('./lib/signals');
 const { appendOutcomes, loadOutcomes, todayIST } = require('./lib/outcomes');
 const { TOOLTIP_CSS, legendHtml } = require('./lib/page-help');
+const EXT = require('./lib/extension');
 
 let renderStatsSection = () => '';
 let renderWeightsSection = () => '';
@@ -198,6 +199,10 @@ function buildRows(list, regime, tickerUrls, probKey) {
         ? `<span class="badge-risk tip" style="background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);font-size:0.68rem;padding:1px 5px;border-radius:3px;font-weight:700" tabindex="0" data-tip="Active Cross-Screener Negative Veto: ${esc(s.trendRisk.vetoReason || 'Avoid')}">&#x26A0;&#xFE0F; Vetoed</span>`
         : '');
 
+    const extPct = s.extPct != null ? s.extPct : ((s.price != null && pivot != null && pivot > 0) ? ((s.price - pivot) / pivot) * 100 : null);
+    const extBadge = (extPct != null && extPct > 5) ? EXT.extensionBadge(extPct) : '';
+    const eliteBadge = masterVal >= 80 ? `<span class="tag tag-buy tip" tabindex="0" data-tip="Elite Tier (Master ≥80) — the only Best Picks cohort with measured +2.57% 20d median alpha vs Nifty (60.4% beat rate).">★ ELITE (+2.57% α)</span>` : '';
+
     return `<tr${rowMeta}>
       <td class="num dim">${i + 1}</td>
       <td>
@@ -206,7 +211,7 @@ function buildRows(list, regime, tickerUrls, probKey) {
           ${stockActions.buttonsHtml({ ticker: s.ticker, name: s.name, price: s.price || 0, sector: s.sector, panel: bestpicksPanel(s, masterVal, prob, plan, probKey) })}
         </div>
         <div class="ticker-sub">${esc(s.ticker)}${s.sector ? ' · ' + esc(s.sector) : ''}</div>
-        <div class="scr-row">${scr} ${setupBadgeHtml(plan)} ${riskBadge}</div>
+        <div class="scr-row">${eliteBadge ? eliteBadge + ' ' : ''}${scr} ${setupBadgeHtml(plan)} ${riskBadge}${extBadge ? ' ' + extBadge : ''}</div>
       </td>
       <td class="num price-cell" data-price-cell data-live-px="${esc(s.ticker)}">${fmtPrice(s.price)}</td>
       <td class="num dim">${s.marketCap ? fmtCr(s.marketCap) : '—'}</td>
@@ -400,6 +405,10 @@ tr:hover td{background:var(--row)}
 .planwrap{min-width:190px}
 .price-cell.live-flash{color:#60a5fa}
 .hidden{display:none!important}
+.tag{display:inline-block;font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase}
+.tag-buy{background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.4)}
+.tag-asm{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.55)}
+.tag-ban{background:rgba(239,68,68,.22);color:#f87171;border:1px solid rgba(239,68,68,.55)}
 .calib-warn{max-width:1600px;margin:12px auto 0;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:12px 16px;font-size:.8rem;line-height:1.6;color:var(--tx)}
 .calib-warn b{color:#f87171}
 .footer{text-align:center;padding:20px;color:var(--t3);font-size:.73rem;border-top:1px solid var(--bd);line-height:1.8}

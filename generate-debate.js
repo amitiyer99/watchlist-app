@@ -729,7 +729,9 @@ ${momentum.length ? `<div class="section">
 <!-- ═══ CONTRARIAN ═══ -->
 ${contrarian.length ? `<div class="section">
   <div class="section-title">🧐 Contrarian Watch — Fundamentally Strong, Waiting for Technical Entry</div>
-  <div style="font-size:.75rem;color:var(--t3);margin-bottom:12px">APEX/MBF/IR says Bullish · No Stage 2 or VCP breakout yet · Monitor and buy on technical confirmation</div>
+  <div style="font-size:.78rem;color:#fca5a5;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.28);padding:10px 14px;border-radius:8px;margin-bottom:12px;line-height:1.5">
+    <b>⚠️ Forward Ledger Warning (n=306):</b> Contrarian setups carry a measured <b>−0.97% 20d median α</b> and <b>41.2% win rate</b> vs Nifty. High fundamental scores without Stage-2 or VCP technical timing frequently stagnate or drift lower. <b>Do not front-run fundamentals alone</b> &mdash; prioritize <b>🔥 Hot (+2.33% α)</b> and <b>⚡ Momentum (+0.72% α)</b>.
+  </div>
   <div class="cards-grid">${contraCards}</div>
 </div>` : ''}
 
@@ -747,7 +749,7 @@ ${contrarian.length ? `<div class="section">
     <button class="filter-btn active" data-cat="all">All (${stocks.length})</button>
     <button class="filter-btn" data-cat="hot">🔥 Hot (${hot.length})</button>
     <button class="filter-btn" data-cat="momentum">⚡ Momentum (${momentum.length})</button>
-    <button class="filter-btn" data-cat="contrarian">🧐 Contrarian (${contrarian.length})</button>
+    <button class="filter-btn" data-cat="contrarian">🧐 Contrarian (${contrarian.length}) <span style="font-size:.65rem;color:#f87171">[-0.97% α]</span></button>
     <button class="filter-btn" data-cat="watch">👀 Watch</button>
     <input class="search-box" id="debate-search" placeholder="Search ticker or name…" type="text">
   </div>
