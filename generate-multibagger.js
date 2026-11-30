@@ -1,18 +1,10 @@
 'use strict';
 const { HUB_BACK_LINK } = require('./lib/hub-nav');
-const { scriptTag: SECTOR_WIND_SCRIPT } = require('./lib/sector-wind');
-const AI_PROV = require('./lib/ai-providers').providersJs; // window.DR_PROVIDERS / DR_SIMPLE — the ONE model list
-const AI_FMT = require('./lib/stock-actions').aiFormatterJs; // single shared AI-output formatter
-// Browser-side live-price refresh + the as-of stamp (see lib/stock-actions.js). Without it
-// this page shows whatever price was baked in at build time, with nothing saying how old
-// it is — the NALCO case: a previous close displayed 20 minutes after the close.
-const PX_CSS = require('./lib/stock-actions').livePriceCss;
-const PX_JS  = require('./lib/stock-actions').livePriceJs;
 const alertSystem = require('./alert-system');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
-const { makeClient, history } = require('./lib/yahoo');   // history() uses chart(); .historical() is deprecated and silently returns nothing
+const { makeClient } = require('./lib/yahoo');
 const yahooFinance = makeClient();
 const { esc } = require('./lib/format');
 const { TOOLTIP_CSS, legendHtml } = require('./lib/page-help');
@@ -164,10 +156,7 @@ async function fetchAdv20(ticker) {
   const period1 = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
   const period2 = new Date(Date.now() - 24 * 60 * 60 * 1000);
   try {
-    // Exchange-aware: BSE-listed names (already present in the Tickertape universe)
-    // need <scripCode>.BO, not TICKER.NS — otherwise ADV20 comes back null and the
-    // liquidity floor silently passes them through.
-    const rows = await history(yahooFinance, require('./lib/exchange').yahooSymbol(ticker), { period1, period2, interval: '1d' });
+    const rows = await yahooFinance.historical(ticker + '.NS', { period1, period2, interval: '1d' });
     if (!rows || !rows.length) return null;
     const bars = rows
       .filter(r => r.close != null && r.volume != null)
@@ -192,44 +181,8 @@ async function fetchAllAdv20(stocks) {
   return adv20Map;
 }
 
-// ─────── Durability (Factor 7) inputs ───────
-// Tickertape gives us no multi-horizon EPS CAGR, no Piotroski and no ROCE, so the
-// durability test comes from Screener.in via the "MB Durability" screens defined in
-// screener-config.json (fetched by fetch-screener.js into screenerin-tickers.json):
-//   strict  = >25.9% EPS CAGR over 10 AND 7 AND 5 AND 3 years + Piotroski>6 + ROCE>15
-//   tier2   = same shape, looser bars, market-cap floored so hits are NSE-tradeable
-// Membership in the strict screen is the strongest single evidence of serial
-// compounding this system can observe — it's a 4-horizon consistency test, not a
-// point-in-time growth number.
-const DURABILITY_STRICT = 'MB Durability';
-const DURABILITY_TIER2  = 'MB Durability T2';
-const DURABILITY_TREND  = 'MB Durability Trend';   // strict + price > 200-DMA
-
-// Returns ticker -> { tier: 'strict'|'tier2', trend: bool }.
-// The trend flag is DISPLAY ONLY and adds no points: MBF Factor 5 (Price Momentum)
-// already scores price vs the 200-DMA, so scoring it again here would double-count.
-// Trend is also deliberately NOT part of the durability filter — a proven compounder
-// below its 200-DMA is a buy-the-dip candidate, and a trend-gated quality screen would
-// go empty during a correction, i.e. exactly when the best entries show up.
-function loadDurability() {
-  const out = new Map();
-  try {
-    const p = path.join(__dirname, 'docs', 'screenerin-tickers.json');
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
-    for (const r of (raw.rows || [])) {
-      const t = String(r.ticker || '').toUpperCase();
-      if (!t) continue;
-      const screens = r.screens || [];
-      const trend = screens.includes(DURABILITY_TREND);
-      if (screens.includes(DURABILITY_STRICT) || trend) out.set(t, { tier: 'strict', trend });
-      else if (screens.includes(DURABILITY_TIER2) && !out.has(t)) out.set(t, { tier: 'tier2', trend: false });
-    }
-  } catch { /* sidecar optional — Factor 7 simply scores 0 until it exists */ }
-  return out;
-}
-
-// ─────── MBF Score v3.1 — 7-Factor Algorithm (0–100) ───────
-function calcMbfScore(s, rsRank, durability) {
+// ─────── MBF Score v3 — 6-Factor Algorithm (0–100) ───────
+function calcMbfScore(s, rsRank) {
   const mcapCr = s.marketCap;
   const isBanking = !!(s.sector && /bank|finance|nbfc/i.test(s.sector));
 
@@ -325,7 +278,13 @@ function calcMbfScore(s, rsRank, durability) {
   if (s.priceAbove200SMA != null) {
     M = s.priceAbove200SMA > 15 ? 5 : s.priceAbove200SMA > 5 ? 3 : s.priceAbove200SMA > 0 ? 2 : s.priceAbove200SMA > -10 ? 1 : 0;
   }
-  const factor5 = K + L + M;
+  const factor5Raw = K + L + M;
+  // Cap momentum when already extended. Backtest (docs/compounder-backtest.json):
+  // MBF 75+ crushed 1Y (circular with this factor) but lagged 3Y vs 55–74.
+  // Don't let Factor 5 turn a finished run into a "high conviction" compounder.
+  const extended = (s.priceAbove200SMA != null && s.priceAbove200SMA > 40)
+    || (s.awayFrom52WH != null && s.awayFrom52WH > -2 && s.awayFrom52WH < 8);
+  const factor5 = extended ? Math.min(factor5Raw, 4) : factor5Raw;
 
   // Factor 6: SMART MONEY (0–10)
   // [N] Promoter holding
@@ -342,37 +301,19 @@ function calcMbfScore(s, rsRank, durability) {
   const P = (fiiPos && mfPos) ? 3 : (fiiPos || mfPos) ? 1 : 0;
   const factor6 = N + O + P;
 
-  // Factor 7: DURABILITY (0–15) — multi-horizon EPS consistency + Piotroski + ROCE,
-  // sourced from the Screener.in durability screens. Full credit for the strict test,
-  // partial for tier-2. Clamped into the 0–100 headroom (six factors cap at 100).
-  const durEntry = durability ? durability.get(s.ticker) : null;
-  const durTier = durEntry ? durEntry.tier : null;
-  const durTrend = !!(durEntry && durEntry.trend);
-  const factor7 = durTier === 'strict' ? 15 : durTier === 'tier2' ? 8 : 0;
-
-  // Stage 4 Structural Downtrend Penalty:
-  // If price is severely below 200 DMA (>10% below), penalise heavily to prevent commodity/climax value traps
-  let trendPenalty = 0;
-  if (s.priceAbove200SMA != null) {
-    if (s.priceAbove200SMA <= -25) trendPenalty = 30;
-    else if (s.priceAbove200SMA <= -10) trendPenalty = 20;
-    else if (s.priceAbove200SMA < 0) trendPenalty = 8;
-  }
-
-  const rawSum = factor1 + factor2 + factor3 + factor4 + factor5 + factor6 + factor7;
-  const total = Math.min(100, Math.max(0, Math.round(rawSum - trendPenalty)));
+  const total = Math.max(0, Math.round(factor1 + factor2 + factor3 + factor4 + factor5 + factor6));
+  const f1 = Math.max(0, Math.round(factor1));
+  const f2 = Math.round(factor2);
+  const f3 = Math.round(factor3);
+  const f6 = Math.round(factor6);
   return {
     total,
-    trendPenalty,
-    f1: Math.max(0, Math.round(factor1)),
-    f2: Math.round(factor2),
-    f3: Math.round(factor3),
+    f1, f2, f3,
     f4: Math.round(factor4),
     f5: Math.round(factor5),
-    f6: Math.round(factor6),
-    f7: factor7,
-    durTier: durTier || null,
-    durTrend,
+    f6,
+    qualityScore: f1 + f2 + f3, // E+Q+F — compounder core, no momentum
+    extended,
     accrualsPenalty: accrualsPenalty > 0,
     peg: pegVal != null ? Math.round(pegVal * 10) / 10 : null,
     rsRank: Math.round(rsRank),
@@ -381,15 +322,10 @@ function calcMbfScore(s, rsRank, durability) {
 
 function calcBadges(s, mbf, mcapCr) {
   const badges = [];
-  // Serial compounder: cleared the strict multi-horizon durability screen (>25.9% EPS
-  // CAGR over 10/7/5/3Y + Piotroski>6 + ROCE>15). Rarest badge on the page.
-  // ⚡ suffix = also above its 200-DMA (from the separate "MB Durability Trend"
-  // screen). Flag only, no score effect — Factor 5 already prices the trend.
-  // No ⚡ on a strict name means "durable compounder currently below its 200-DMA",
-  // i.e. a dip candidate rather than a disqualification.
-  if (mbf.durTier === 'strict') badges.push({ icon: '\u{1F3DB}️', label: mbf.durTrend ? 'Serial Compounder ⚡ uptrend' : 'Serial Compounder · below 200-DMA' });
-  else if (mbf.durTier === 'tier2') badges.push({ icon: '\u{1F3DB}️', label: 'Durable Grower' });
-  if (s.epsGwth5Y >= 25 && s.debtEquity != null && s.debtEquity >= 0 && s.debtEquity <= 0.3 && s.roe >= 20 && s.fcf != null && s.fcf > 0)
+  // 3Y hold-period sweet spot (compounder-backtest): 55–74 beat 75+ and 40–54.
+  if (mbf.total >= 55 && mbf.total < 75 && mbf.qualityScore >= 24)
+    badges.push({ icon: '\u{1F3AF}', label: 'Sweet Spot' });
+  if (s.epsGwth5Y >= 25 && s.debtEquity != null && s.debtEquity >= 0 && s.debtEquity <= 0.3 && s.roe >= 20 && s.fcf != null && s.fcf > 0 && !mbf.extended)
     badges.push({ icon: '\u{1F525}', label: 'Compounding Machine' });
   if (s.pe != null && s.pe > 0 && s.pe < 15 && s.roe != null && s.roe >= 20 && s.evEbitda != null && s.evEbitda <= 12)
     badges.push({ icon: '\u{1F48E}', label: 'Deep Value' });
@@ -403,31 +339,22 @@ function calcBadges(s, mbf, mcapCr) {
     badges.push({ icon: '\u{1F6E1}\uFE0F', label: 'Fortress' });
   if (mbf.rsRank >= 80 && s.priceAbove200SMA != null && s.priceAbove200SMA > 5)
     badges.push({ icon: '\u{1F4C8}', label: 'Momentum Leader' });
-
-  // 200 DMA Structural Trend Health & Risk Alert
-  if (s.priceAbove200SMA != null) {
-    if (s.priceAbove200SMA < 0) {
-      badges.push({ icon: '\u{1F6D1}', label: `Below 200 DMA (${s.priceAbove200SMA.toFixed(1)}%) · Trend Risk` });
-    } else {
-      badges.push({ icon: '\u{1F7E2}', label: `Above 200 DMA (+${s.priceAbove200SMA.toFixed(1)}%)` });
-    }
-  }
+  if (mbf.extended)
+    badges.push({ icon: '\u23EB', label: 'Extended' });
   return badges;
 }
 
 // esc imported from ./lib/format
 
 function buildHtml(stocks, updatedAt) {
-  // Live price overlay (display only), reconciled vs the sidecar price to reject bad/split data.
-  try { require('./lib/live-prices').overlayLivePrices(stocks); } catch (_e) {}
   const dataJson = JSON.stringify({ stocks, updatedAt });
   const genTime = new Date(updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
 
   const mbfLegendSections = [
     { title: 'What this page is for', bodyHtml: `<p>Multibagger Blueprint ranks NSE small/mid-caps (\u20b9500\u201315,000 Cr) by a 6-factor MBF Score \u2014 a <b>research/discovery</b> screener for long-horizon compounders, not a same-day trade trigger. Confirm entry timing on <a href="triggers.html" style="color:var(--ac)">Triggers</a> or <a href="breakout2.html" style="color:var(--ac)">Breakout GEN2</a> before buying.</p>` },
-    { title: 'How the score works', bodyHtml: `<p>MBF Score v3 (0\u2013100) sums 6 factors: <b>E</b>arnings Engine (max 25) + Capital <b>Q</b>uality (max 20) + Balance Sheet <b>F</b>ortress (max 18) + <b>V</b>aluation Discipline (max 12) + Price <b>M</b>omentum (max 15) + <b>S</b>mart Money (max 10).</p><p>Filters: <b>40+</b> = candidate, <b>55+</b> = solid, <b>65+</b> = High Conviction, <b>75+</b> = top tier. A liquidity floor (adv20 \u2265 \u20b92 Cr/day) is applied <i>before</i> scoring \u2014 illiquid names never appear here at all, because paper edge on thin stocks is fake once impact cost is priced in.</p>` },
-    { title: 'Factor &amp; badge glossary', bodyHtml: `<p><b>E Earnings Engine</b>: 5Y EPS/revenue CAGR + earnings acceleration, minus an accruals penalty (\u26a0\ufe0f) when strong EPS growth is not cash-backed by positive FCF.</p><p><b>Q Capital Quality</b>: ROE, FCF yield, margin expansion.</p><p><b>F Balance Sheet Fortress</b>: Debt/Equity, interest coverage (banking gets a neutral score \u2014 different capital norms).</p><p><b>V Valuation</b>: PEG ratio, EV/EBITDA.</p><p><b>M Price Momentum</b>: RS Rank, Jegadeesh-Titman 1Y/6M/1M composite, price vs 200-SMA.</p><p><b>S Smart Money</b>: promoter holding + 3M change, FII/MF combo.</p><p>Badges (do not affect score): \ud83d\udd25 Compounding Machine &middot; \ud83d\udc8e Deep Value &middot; \ud83d\ude80 Discovery Zone &middot; \u26a1 Accelerating Growth &middot; \ud83d\udcb0 FCF Champion &middot; \ud83d\udee1\ufe0f Fortress &middot; \ud83d\udcc8 Momentum Leader.</p>` },
-    { title: 'Caveats', bodyHtml: `<p>Fundamentals come from the Tickertape screener; liquidity (adv20) and momentum inputs come from Yahoo Finance daily bars. Small/mid-caps carry higher volatility and wider spreads than large-caps \u2014 size positions accordingly. Not financial advice; verify independently before trading.</p>` },
+    { title: 'How the score works', bodyHtml: `<p>MBF Score v3 (0\u2013100) sums 6 factors: <b>E</b>arnings Engine (max 25) + Capital <b>Q</b>uality (max 20) + Balance Sheet <b>F</b>ortress (max 18) + <b>V</b>aluation Discipline (max 12) + Price <b>M</b>omentum (max 15) + <b>S</b>mart Money (max 10). <b>Quality</b> = E+Q+F only (compounder core, no price momentum).</p><p>Default view is <b>55+</b> \u2014 the 3Y hold-period sweet spot vs Nifty. <b>40+</b> = candidate, <b>65+</b> = high conviction, <b>75+</b> is often a finished 1Y run (momentum capped when price is extended vs the 200-SMA / 52-week high). Liquidity floor: adv20 \u2265 \u20b92 Cr/day before scoring.</p>` },
+    { title: 'Factor &amp; badge glossary', bodyHtml: `<p><b>E Earnings Engine</b>: 5Y EPS/revenue CAGR + earnings acceleration, minus an accruals penalty (\u26a0\ufe0f) when strong EPS growth is not cash-backed by positive FCF.</p><p><b>Q Capital Quality</b>: ROE, FCF yield, margin expansion.</p><p><b>F Balance Sheet Fortress</b>: Debt/Equity, interest coverage (banking gets a neutral score \u2014 different capital norms).</p><p><b>V Valuation</b>: PEG ratio, EV/EBITDA.</p><p><b>M Price Momentum</b>: RS Rank, Jegadeesh-Titman 1Y/6M/1M composite, price vs 200-SMA \u2014 capped if already extended.</p><p><b>S Smart Money</b>: promoter holding + 3M change, FII/MF combo.</p><p>Badges (do not affect score): \ud83c\udfaf Sweet Spot (55\u201374 + quality) &middot; \ud83d\udd25 Compounding Machine &middot; \ud83d\udc8e Deep Value &middot; \ud83d\ude80 Discovery Zone &middot; \u26a1 Accelerating Growth &middot; \ud83d\udcb0 FCF Champion &middot; \ud83d\udee1\ufe0f Fortress &middot; \ud83d\udcc8 Momentum Leader &middot; \u23eb Extended.</p>` },
+    { title: 'Caveats', bodyHtml: `<p>Fundamentals come from the Tickertape screener; liquidity (adv20) and momentum inputs come from Yahoo Finance daily bars. A 3Y hold-period check on the current list beat Nifty in the 55\u201374 band; 75+ names had already run (1Y look-ahead bias). Small/mid-caps carry higher volatility and wider spreads than large-caps \u2014 size positions accordingly. Not financial advice; verify independently before trading.</p>` },
   ];
 
   return `<!DOCTYPE html>
@@ -500,6 +427,7 @@ th.sorted .arrow{opacity:1;color:var(--ac)}
 .tt{position:fixed;z-index:9999;background:#1e1e2e;color:#e8e8f0;font-size:.7rem;line-height:1.55;padding:8px 11px;border-radius:8px;border:1px solid rgba(245,158,11,.3);white-space:normal;width:240px;text-align:left;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.55);opacity:0;transition:opacity .15s .05s}
 .tt.tt-vis{opacity:1}
 td{padding:10px 12px;border-bottom:1px solid var(--card-border);white-space:nowrap;transition:background .15s}
+td[data-price-cell].live-flash{color:#60a5fa}
 tr:hover td{background:var(--row-hover)}
 .stock-name-cell{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;max-width:300px}
 .name-row{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%}
@@ -567,7 +495,6 @@ html[data-theme="light"] .multi-dd .dd-btn{background:#fff;border-color:#d5d8e0}
 html[data-theme="light"] .dd-panel{background:#fff;border-color:#d5d8e0}
 html[data-theme="light"] .dd-panel .dd-actions{background:#fff}
 html[data-theme="light"] .tt{background:#fff;color:#1e1e32;border-color:rgba(217,119,6,.3);box-shadow:0 4px 16px rgba(0,0,0,.12)}
-${PX_CSS}
 ${TOOLTIP_CSS}
 @media(max-width:768px){
   .header{padding:14px 16px}
@@ -598,7 +525,7 @@ ${TOOLTIP_CSS}
 <div class="header">
   <div>
     <h1>&#x1F3C6; Multibagger Blueprint</h1>
-    <div class="subtitle">MBF Score v3 &mdash; 6-factor algorithm &middot; NSE growth compounders (500&ndash;15,000 Cr MCap) &nbsp;&middot;&nbsp; <span style="color:var(--ac)">Generated: ${genTime} IST</span></div>
+    <div class="subtitle">MBF Score v3 &mdash; NSE growth compounders (500&ndash;15,000 Cr) &nbsp;&middot;&nbsp; default 55+ sweet spot &nbsp;&middot;&nbsp; <span style="color:var(--ac)">Generated: ${genTime} IST</span><span id="live-price-ts"></span></div>
   </div>
   <div class="header-right">
     <div class="status" id="status-text"></div>
@@ -635,9 +562,9 @@ ${alertSystem.modalHtml}
 <div class="controls">
   <div class="filter-group">
     <span class="fg-label">MBF</span>
-    <button class="btn mbf-btn active" data-min="0">All</button>
+    <button class="btn mbf-btn" data-min="0">All</button>
     <button class="btn mbf-btn" data-min="40">40+</button>
-    <button class="btn mbf-btn" data-min="55">55+</button>
+    <button class="btn mbf-btn active" data-min="55">55+</button>
     <button class="btn mbf-btn" data-min="65">65+</button>
     <button class="btn mbf-btn" data-min="75">75+</button>
   </div>
@@ -652,7 +579,8 @@ ${alertSystem.modalHtml}
   </div>
   <input type="text" class="search" id="search" placeholder="Search ticker or name..." style="margin-left:auto">
   <select id="sort-select" class="search sort-select">
-    <option value="mbfTotal:desc">Sort: MBF Score (best)</option>
+    <option value="qualityScore:desc">Sort: Quality E+Q+F (compounder)</option>
+    <option value="mbfTotal:desc">Sort: MBF Score</option>
     <option value="epsGwth5Y:desc">Sort: Profit 5Y CAGR</option>
     <option value="revGrowth5Y:desc">Sort: Revenue 5Y CAGR</option>
     <option value="roe:desc">Sort: ROE</option>
@@ -671,11 +599,11 @@ ${alertSystem.modalHtml}
 
 <script>
 window._GH_ALERTS_REPO='amitiyer99/watchlist-app';
-${AI_PROV}${alertSystem.js}
+${alertSystem.js}
 var RAW = ${dataJson};
 var allStocks = RAW.stocks;
-var sortCol = 'mbfTotal', sortAsc = false;
-var minMbf = 0;
+var sortCol = 'qualityScore', sortAsc = false;
+var minMbf = 55;
 var activeCaps = new Set(['Small','Mid']);
 var excludedSectors = new Set();
 var searchTerm = '';
@@ -683,7 +611,10 @@ var searchTerm = '';
 var COLS = [
   {key:'rank',label:'#',w:'36px'},
   {key:'name',label:'Stock',w:'200px',tip:'Company name and ticker. Click to open on Tickertape. Badges: \\uD83D\\uDD25 Compounding Machine | \\uD83D\\uDC8E Deep Value | \\uD83D\\uDE80 Discovery Zone (MCap<2000Cr+MBF\u226555) | \\u26A1 Accelerating Growth | \\uD83D\\uDCB0 FCF Champion | \\uD83D\\uDEE1\\uFE0F Fortress | \\uD83D\\uDCC8 Momentum Leader'},
-  {key:'mbfTotal',label:'MBF Score',w:'140px',num:true,tip:'Multibagger Blueprint Score (0\\u2013100). Seven factors: E=Earnings Engine (max 25) + Q=Capital Quality (max 20) + F=Balance Sheet Fortress (max 18) + V=Valuation (max 12) + M=Price Momentum (max 15) + S=Smart Money (max 10) + D=Durability (max 15, from the Screener.in multi-horizon test: >25.9% EPS CAGR across 10/7/5/3 years + Piotroski>6 + ROCE>15; partial credit for the looser tier-2). Total is capped at 100. Accruals warning \\u26A0\\uFE0F shown if strong EPS growth but negative free cash flow.'},
+  {key:'mbfTotal',label:'MBF Score',w:'140px',num:true,tip:'Multibagger Blueprint Score (0\\u2013100). Six factors: E=Earnings Engine (max 25) + Q=Capital Quality (max 20) + F=Balance Sheet Fortress (max 18) + V=Valuation (max 12) + M=Price Momentum (max 15, capped if extended) + S=Smart Money (max 10). Accruals warning \\u26A0\\uFE0F if strong EPS growth but negative FCF.'},
+  {key:'qualityScore',label:'Quality',w:'70px',num:true,tip:'Compounder core: Earnings + Capital Quality + Fortress (max 63). Ignores price momentum so a 1Y rocket does not rank above a slower compounder. Default sort.'},
+  {key:'price',label:'LTP',w:'78px',num:true,tip:'Last traded price. Refreshed from live-prices.json in the browser every 5 minutes during market hours.'},
+  {key:'ret1Y',label:'1Y %',w:'62px',num:true,tip:'1-year price return (Tickertape). High 1Y with high MBF often means the move already happened \u2014 prefer Quality + Sweet Spot over chasing 75+.'},
   {key:'revGrowth5Y',label:'Rev 5Y%',w:'74px',num:true,tip:'5-year revenue CAGR (Tickertape). Compound annual growth of sales. \\u226520% = exceptional, \\u226515% = very good, \\u226510% = good.'},
   {key:'epsGwth5Y',label:'EPS 5Y%',w:'72px',num:true,tip:'5-year EPS (earnings per share) CAGR (Tickertape). The primary earnings compounding measure. \\u226525% = multibagger zone, \\u226520% = strong, \\u226515% = solid base.'},
   {key:'roe',label:'ROE',w:'56px',num:true,tip:'Return on Equity (%): net profit / book value. Measures capital efficiency. \\u226525% = exceptional business economics. Core Factor 2 metric.'},
@@ -787,6 +718,7 @@ function getFiltered() {
   list.sort(function(a, b) {
     var av, bv;
     if (sortCol === 'peg') { av = a.peg; bv = b.peg; }
+    else if (sortCol === 'qualityScore') { av = a.qualityScore; bv = b.qualityScore; }
     else if (sortCol === 'name') { av = a.name; bv = b.name; return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av); }
     else { av = a[sortCol]; bv = b[sortCol]; }
     if (av == null && bv == null) return 0;
@@ -810,12 +742,16 @@ function renderTable() {
   var list = getFiltered();
   var rows = list.slice(0, 200).map(function(s, i) {
     var url = 'https://www.tickertape.in' + s.slug;
-    return '<tr>'
+    var surv = (s.survAsm || s.survGsm) ? '<span class="badge" data-tip="' + (s.survGsm ? 'GSM listed \u2014 exchange curbs' : 'ASM ' + (s.survAsmType || '') + ' stage ' + (s.survAsmStage || '')) + '">\u26A0\uFE0F Surv</span>' : '';
+    return '<tr data-ticker="' + s.ticker + '">'
       + '<td style="color:var(--t3);font-size:.8rem">' + (i + 1) + '</td>'
       + '<td><div class="stock-name-cell"><span class="name-row"><a href="' + url + '" target="_blank" rel="noopener">' + s.name + '</a>'
         + actionBtns(s)
-        + '</span><div class="ticker">' + s.ticker + ' &nbsp;' + mcapHtml(s.mcapLabel) + '</div></div></td>'
+        + '</span><div class="ticker">' + s.ticker + ' &nbsp;' + mcapHtml(s.mcapLabel) + surv + '</div></div></td>'
       + '<td>' + mbfScoreHtml(s) + '</td>'
+      + '<td style="font-variant-numeric:tabular-nums;font-weight:600">' + (s.qualityScore != null ? s.qualityScore : '\\u2014') + '</td>'
+      + '<td data-price-cell style="font-variant-numeric:tabular-nums">' + (s.price != null ? s.price : '\\u2014') + '</td>'
+      + '<td>' + retHtml(s.ret1Y) + '</td>'
       + '<td>' + retHtml(s.revGrowth5Y) + '</td>'
       + '<td>' + retHtml(s.epsGwth5Y) + '</td>'
       + '<td>' + (s.roe != null ? '<span class="' + (s.roe >= 20 ? 'pos' : s.roe >= 10 ? '' : 'neg') + '">' + (+s.roe.toFixed(1)) + '%</span>' : '\\u2014') + '</td>'
@@ -848,6 +784,8 @@ function renderCards(list) {
           + '<div class="card-ticker">' + s.ticker + ' &nbsp;|&nbsp; ' + s.sector + '</div></div>'
         + '<div class="mbf-ring ' + cls + '" style="width:44px;height:44px;font-size:.9rem">' + t + '</div>'
       + '</div>'
+      + '<div class="card-row"><span class="card-label">Quality (E+Q+F)</span><span class="card-val">' + (s.qualityScore != null ? s.qualityScore : '\\u2014') + '</span></div>'
+      + '<div class="card-row"><span class="card-label">LTP</span><span class="card-val">' + (s.price != null ? s.price : '\\u2014') + '</span></div>'
       + '<div class="card-row"><span class="card-label">Rev 5Y CAGR</span><span class="card-val">' + retHtml(s.revGrowth5Y) + '</span></div>'
       + '<div class="card-row"><span class="card-label">EPS 5Y CAGR</span><span class="card-val">' + retHtml(s.epsGwth5Y) + '</span></div>'
       + '<div class="card-row"><span class="card-label">ROE</span><span class="card-val">' + (s.roe != null ? (+s.roe.toFixed(1)) + '%' : '\\u2014') + '</span></div>'
@@ -862,13 +800,15 @@ function renderCards(list) {
 function updateStats(filtered) {
   var total = filtered.length;
   var high = filtered.filter(function(s){ return s.mbfTotal >= 65; }).length;
-  var cm   = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.icon === '\\uD83D\\uDD25'; }); }).length;
-  var dv   = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.icon === '\\uD83D\\uDC8E'; }); }).length;
-  var acc  = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.icon === '\\u26A1'; }); }).length;
+  var sweet = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.label === 'Sweet Spot'; }); }).length;
+  var cm   = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.label === 'Compounding Machine'; }); }).length;
+  var dv   = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.label === 'Deep Value'; }); }).length;
+  var acc  = filtered.filter(function(s){ return s.badges && s.badges.some(function(b){ return b.label === 'Accelerating Growth'; }); }).length;
   document.getElementById('stats-bar').innerHTML =
     '<div class="stat-card"><div class="label" data-tip="Stocks passing the current filters (MBF score + market-cap toggles + sector + search). Already past the liquidity floor.">Candidates</div><div class="value amber">' + total + '</div></div>'
-    + '<div class="stat-card"><div class="label" data-tip="MBF Score \u226565 \u2014 solid across most of the 6 factors.">High Conviction (65+)</div><div class="value green">' + high + '</div></div>'
-    + '<div class="stat-card"><div class="label" data-tip="Compounding Machine badge: EPS 5Y CAGR\u226525% + D/E\u22640.3 + ROE\u226520% + positive FCF \u2014 the best all-round composite.">&#x1F525; Compounding</div><div class="value amber">' + cm + '</div></div>'
+    + '<div class="stat-card"><div class="label" data-tip="MBF 55\u201374 with a solid Quality (E+Q+F) core. 3Y hold-period backtest beat both 75+ (already-run) and 40\u201354.">&#x1F3AF; Sweet Spot</div><div class="value green">' + sweet + '</div></div>'
+    + '<div class="stat-card"><div class="label" data-tip="MBF Score \u226565 \u2014 solid across most of the 6 factors. Prefer Quality rank over chasing 75+.">High Conviction (65+)</div><div class="value green">' + high + '</div></div>'
+    + '<div class="stat-card"><div class="label" data-tip="Compounding Machine badge: EPS 5Y CAGR\u226525% + D/E\u22640.3 + ROE\u226520% + positive FCF, and not extended vs 200-SMA.">&#x1F525; Compounding</div><div class="value amber">' + cm + '</div></div>'
     + '<div class="stat-card"><div class="label" data-tip="Deep Value badge: PE&lt;15 + ROE\u226520% + EV/EBITDA\u226412 \u2014 cheap and high quality together.">&#x1F48E; Deep Value</div><div class="value gem">' + dv + '</div></div>'
     + '<div class="stat-card"><div class="label" data-tip="Accelerating Growth badge: 1Y EPS growth running well ahead of the 5Y trend.">&#x26A1; Accelerating</div><div class="value blue">' + acc + '</div></div>';
 }
@@ -1004,16 +944,37 @@ document.addEventListener('DOMContentLoaded', function(){
   // Footer
   document.getElementById('footer').innerHTML =
     'Updated: ' + new Date(RAW.updatedAt).toLocaleString('en-IN', {timeZone:'Asia/Kolkata'}) + ' IST<br>'
-    + 'MBF Score v3: Earnings Engine (25) + Capital Quality (20) + Balance Sheet Fortress (18) + Valuation Discipline (12) + Price Momentum (15) + Smart Money (10) = 100 pts<br>'
-    + 'Universe: NSE stocks with MCap 500\u201315,000 Cr &amp; 5Y EPS CAGR &gt; 5% &nbsp;&middot;&nbsp; Top 200 shown &nbsp;&middot;&nbsp; Data: Tickertape screener &amp; scorecards';
+    + 'MBF Score v3: Earnings (25) + Quality (20) + Fortress (18) + Valuation (12) + Momentum (15, capped if extended) + Smart Money (10). Default sort is Quality (E+Q+F). Default filter 55+ (3Y sweet spot vs Nifty).<br>'
+    + 'Universe: NSE MCap 500\u201315,000 Cr &amp; 5Y EPS CAGR &gt; 5% &nbsp;&middot;&nbsp; Top 200 shown &nbsp;&middot;&nbsp; Data: Tickertape + Yahoo live-prices.json';
+
+  function refreshLivePrices(){
+    fetch('./live-prices.json?_=' + Date.now())
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(lp){
+        if (!lp || !lp.prices) return;
+        document.querySelectorAll('tr[data-ticker]').forEach(function(row){
+          var d = lp.prices[row.getAttribute('data-ticker')];
+          if (!d || d.p == null) return;
+          var pc = row.querySelector('[data-price-cell]');
+          if (pc) { pc.textContent = d.p; pc.classList.add('live-flash'); }
+          row.querySelectorAll('[data-alert-price]').forEach(function(b){ b.setAttribute('data-alert-price', d.p); });
+          row.querySelectorAll('[data-r-price]').forEach(function(b){ b.setAttribute('data-r-price', d.p); });
+        });
+        var tsEl = document.getElementById('live-price-ts');
+        if (tsEl && lp.ts) {
+          tsEl.textContent = ' \u00b7 Live ' + new Date(lp.ts).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) + ' IST';
+          tsEl.style.color = '#60a5fa';
+        }
+      }).catch(function(){});
+  }
+  setTimeout(refreshLivePrices, 800);
+  setInterval(refreshLivePrices, 5 * 60 * 1000);
 });
 
 // \u2500\u2500\u2500\u2500\u2500\u2500\u2500 Deep Research AI \u2500\u2500\u2500\u2500\u2500\u2500\u2500
 (function(){
   var DR_PROV_KEY='dr_provider';
-  // Model list lives in lib/ai-providers.js — one registry, so a provider
-  // deprecation is a one-line fix instead of ten. Also self-heals: see DR_LIVE_MODELS.
-  var DR_PROVIDERS=window.DR_PROVIDERS;
+  var DR_PROVIDERS={groq:{label:'Groq (Llama/Mixtral) \u2014 30 req/min free \u2605',keyName:'dr_groq_key',keyPlaceholder:'Paste Groq API key (console.groq.com)',keyLink:'https://console.groq.com/keys',keyLinkLabel:'console.groq.com',models:[{id:'llama-3.3-70b-versatile',label:'Llama 3.3 70B \u2014 best quality'},{id:'llama3-8b-8192',label:'Llama 3 8B \u2014 fastest'},{id:'mixtral-8x7b-32768',label:'Mixtral 8x7B'}]},openrouter:{label:'OpenRouter \u2014 free tier models',keyName:'dr_openrouter_key',keyPlaceholder:'Paste OpenRouter API key (openrouter.ai/keys)',keyLink:'https://openrouter.ai/keys',keyLinkLabel:'openrouter.ai',models:[{id:'meta-llama/llama-3.1-8b-instruct:free',label:'Llama 3.1 8B (free)'},{id:'mistralai/mistral-7b-instruct:free',label:'Mistral 7B (free)'},{id:'google/gemma-3-27b-it:free',label:'Gemma 3 27B (free)'}]},gemini:{label:'Google Gemini',keyName:'dr_gemini_key',keyPlaceholder:'Paste Gemini API key (aistudio.google.com)',keyLink:'https://aistudio.google.com/app/apikey',keyLinkLabel:'aistudio.google.com',models:[{id:'gemini-2.0-flash-lite',label:'Gemini 2.0 Flash Lite \u2014 30 req/min'},{id:'gemini-2.0-flash',label:'Gemini 2.0 Flash \u2014 15 req/min'},{id:'gemini-1.5-flash-8b',label:'Gemini 1.5 Flash 8B'}]}};
   var drCur=null;
   document.addEventListener('click',function(e){
     var btn=e.target.closest('.research-btn');if(!btn)return;e.stopPropagation();
@@ -1142,18 +1103,21 @@ document.addEventListener('DOMContentLoaded', function(){
       +'**VERDICT**: [STRONG BUY / BUY / HOLD / AVOID] \u2014 [one sentence conviction statement]';
     apiKey=String(apiKey).replace(/[^\x20-\x7E]/g,'');
     if(!apiKey){box.className='dr-ai-box';errEl.style.display='block';errEl.textContent='\u26a0\ufe0f API key is invalid \u2014 please clear and re-paste.';return;}
-    window.DR_COMPLETE({provId:provId,key:apiKey,model:model,prompt:prompt,onStatus:function(m){box.textContent='\\u23f3 '+m+'\\u2026';}})
-    .then(function(r){
+    var fUrl,fBody,fH={'Content-Type':'application/json'};
+    if(provId==='gemini'){fUrl='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(apiKey);fBody=JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.65,maxOutputTokens:1024}});}
+    else if(provId==='openrouter'){fUrl='https://openrouter.ai/api/v1/chat/completions';fH['Authorization']='Bearer '+apiKey;fH['HTTP-Referer']='https://amitiyer99.github.io/watchlist-app/';fBody=JSON.stringify({model:model,messages:[{role:'user',content:prompt}],temperature:0.65,max_tokens:1024});}
+    else{fUrl='https://api.groq.com/openai/v1/chat/completions';fH['Authorization']='Bearer '+apiKey;fBody=JSON.stringify({model:model,messages:[{role:'user',content:prompt}],temperature:0.65,max_tokens:1024});}
+    fetch(fUrl,{method:'POST',headers:fH,body:fBody})
+    .then(function(r){if(!r.ok)return r.json().then(function(e){throw new Error((e.error&&(e.error.message||JSON.stringify(e.error)))||'API error '+r.status);});return r.json();})
+    .then(function(data){
+      var text=provId==='gemini'?(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text):(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content);
+      if(!text)throw new Error('Empty response');
       box.className='dr-ai-box';
-      var html=window.fmtAiText(r.text);
-      if(r.switchedFrom)html='<div style="font-size:.68rem;opacity:.7;margin-bottom:8px">Switched to '+r.model+'</div>'+html;
-      box.innerHTML=html;
-    }).catch(function(err){box.className='dr-ai-box';box.innerHTML='<span style="opacity:.5">Could not generate analysis.</span>';errEl.style.display='block';errEl.textContent='\\u26a0\\ufe0f '+(err&&err.message?err.message:err);});
+      box.innerHTML=text.replace(/\\*\\*([^*]+)\\*\\*/g,'<strong style="color:#f59e0b;display:block;margin-top:12px;margin-bottom:4px">$1</strong>').replace(/\\n\\n/g,'</p><p style="margin:4px 0">').replace(/\\n/g,'<br>').replace(/^/,'<p style="margin:0">').replace(/$/,'</p>');
+    }).catch(function(err){box.className='dr-ai-box';box.innerHTML='<span style="opacity:.5">Could not generate analysis.</span>';errEl.style.display='block';errEl.textContent='\u26a0\ufe0f '+err.message;});
   }
 })();
 </script>
-<script>${AI_FMT}${PX_JS}</script>
-${SECTOR_WIND_SCRIPT}
 </body>
 </html>`;
 }
@@ -1189,28 +1153,18 @@ async function main() {
   const adv20Map = await fetchAllAdv20(universe);
   for (const s of universe) s.adv20 = adv20Map.get(s.ticker) ?? null;
   const illiquidCount = universe.filter(s => s.adv20 != null && s.adv20 < ADV20_MIN).length;
-  // FAIL CLOSED on liquidity. Written `adv20 == null || adv20 >= MIN`, a missing ADV20
-  // PASSED the floor — which is exactly how BSE-listed names bypassed the liquidity gate
-  // before lib/exchange existed. A name we cannot price is a name we cannot size.
-  const liquidUniverse = universe.filter(s => s.adv20 != null && s.adv20 >= ADV20_MIN);
+  const liquidUniverse = universe.filter(s => s.adv20 == null || s.adv20 >= ADV20_MIN);
   console.log(`  Liquidity floor: skipped ${illiquidCount} stocks with adv20 < ₹2 Cr/day (${liquidUniverse.length} remain)`);
 
   console.log('Step 4: Fetching scorecards for universe stocks...');
   const scorecards = await fetchAllScorecards(liquidUniverse);
 
-  // Durability (Factor 7): multi-horizon EPS consistency + Piotroski + ROCE, via the
-  // Screener.in "MB Durability" screens. Optional — scores 0 until that sidecar exists.
-  const durabilityMap = loadDurability();
-  if (durabilityMap.size) {
-    const strict = [...durabilityMap.values()].filter(v => v === 'strict').length;
-    console.log(`  Durability screens: ${strict} strict + ${durabilityMap.size - strict} tier-2 names available for Factor 7`);
-  } else {
-    console.log('  Durability screens: none yet (run fetch-screener.bat) — Factor 7 scores 0 this run');
-  }
-
   console.log('Step 5: Scoring all stocks...');
+  const { loadSurveillance, getFlags } = require('./lib/surveillance');
+  const survData = loadSurveillance();
   const mbfStocks = [];
   for (const s of liquidUniverse) {
+    if (survData) s._surv = getFlags(survData, s.ticker);
     const sc = scorecards[s.sid] || {};
     const perfTag   = sc.performance?.tag   || null;
     const growthTag = sc.growth?.tag         || null;
@@ -1220,7 +1174,7 @@ async function main() {
     const mcapCr = s.marketCap;
     const mcapLabel = mcapCr <= 2000 ? 'Small' : 'Mid';
     const rsRank = getRsRank(s.ret1Y);
-    const mbf = calcMbfScore(s, rsRank, durabilityMap);
+    const mbf = calcMbfScore(s, rsRank);
     const badges = calcBadges(s, mbf, mcapCr);
 
     mbfStocks.push({
@@ -1249,13 +1203,28 @@ async function main() {
       adv20: s.adv20 != null ? Math.round(s.adv20) : null,
       mbf, badges,
       mbfTotal: mbf.total,
-      durTier: mbf.durTier,   // 'strict' | 'tier2' | null — multi-horizon durability
-      durTrend: mbf.durTrend, // true = also above its 200-DMA (display flag only)
+      qualityScore: mbf.qualityScore,
       peg: mbf.peg,    // top-level for sorting
+      survAsm: !!(s._surv && s._surv.asmStage != null),
+      survAsmStage: s._surv ? s._surv.asmStage : null,
+      survAsmType: s._surv ? s._surv.asmType : null,
+      survGsm: !!(s._surv && s._surv.gsmStage != null),
     });
   }
 
-  mbfStocks.sort((a, b) => b.mbfTotal - a.mbfTotal);
+  mbfStocks.sort((a, b) => (b.qualityScore - a.qualityScore) || (b.mbfTotal - a.mbfTotal));
+
+  try {
+    const livePath = path.join(__dirname, 'docs', 'live-prices.json');
+    const live = JSON.parse(fs.readFileSync(livePath, 'utf8'));
+    const prices = live.prices || {};
+    let n = 0;
+    for (const s of mbfStocks) {
+      const q = prices[s.ticker];
+      if (q && typeof q.p === 'number') { s.price = Math.round(q.p * 100) / 100; n++; }
+    }
+    if (n) console.log(`  Live LTP overlay: ${n} tickers from live-prices.json`);
+  } catch { /* optional */ }
 
   const high = mbfStocks.filter(s => s.mbfTotal >= 65).length;
   const med  = mbfStocks.filter(s => s.mbfTotal >= 40 && s.mbfTotal < 65).length;
@@ -1263,10 +1232,10 @@ async function main() {
   const dv   = mbfStocks.filter(s => s.badges.some(b => b.label === 'Deep Value')).length;
   console.log(`  Total: ${mbfStocks.length} | MBF 65+: ${high} | MBF 40-64: ${med} | Compounders: ${cm} | Deep Value: ${dv}`);
   if (high > 0 || mbfStocks.length > 0) {
-    console.log('  Top 10 by MBF score:');
+    console.log('  Top 10 by Quality (E+Q+F):');
     mbfStocks.slice(0, 10).forEach((s, i) => {
       const m = s.mbf;
-      console.log(`    ${i + 1}. ${s.ticker.padEnd(14)} MBF=${m.total} E${m.f1} Q${m.f2} F${m.f3} V${m.f4} M${m.f5} S${m.f6}${m.accrualsPenalty ? ' \u26A0\uFE0F' : ''}`);
+      console.log(`    ${i + 1}. ${s.ticker.padEnd(14)} Q=${s.qualityScore} MBF=${m.total} E${m.f1} Q${m.f2} F${m.f3} V${m.f4} M${m.f5} S${m.f6}${m.accrualsPenalty ? ' \u26A0\uFE0F' : ''}`);
     });
   }
   const small = mbfStocks.filter(s => s.mcapLabel === 'Small').length;
@@ -1281,8 +1250,41 @@ async function main() {
   fs.writeFileSync(OUTPUT_PATH, buildHtml(mbfStocks, updatedAt), 'utf8');
   console.log(`  Saved to ${OUTPUT_PATH}`);
   // Sidecar JSON for Signal Confluence overlay
-  const mbfSidecar = mbfStocks.filter(s => s.mbfTotal >= 40).map(s => ({ ticker: s.ticker, name: s.name, sector: s.sector, price: s.price, marketCap: s.marketCap, score: s.mbfTotal, badges: s.badges || [], adv20: s.adv20 != null ? Math.round(s.adv20) : null, url: s.slug ? 'https://www.tickertape.in' + s.slug : '' }));
+  const mbfSidecar = mbfStocks.filter(s => s.mbfTotal >= 40).map(s => ({
+    ticker: s.ticker, name: s.name, sector: s.sector, price: s.price,
+    marketCap: s.mcapCr, score: s.mbfTotal, qualityScore: s.qualityScore,
+    badges: s.badges || [], adv20: s.adv20 != null ? Math.round(s.adv20) : null,
+    url: s.slug ? 'https://www.tickertape.in' + s.slug : '',
+  }));
   fs.writeFileSync(path.join(__dirname, 'docs', 'multibagger-tickers.json'), JSON.stringify(mbfSidecar), 'utf8');
+
+  try {
+    const { appendOutcomes, todayIST } = require('./lib/outcomes');
+    const { loadRegime } = require('./lib/regime');
+    const regime = loadRegime();
+    const date = todayIST();
+    const rows = mbfStocks.filter(s => s.mbfTotal >= 55).map(s => {
+      const cm = (s.badges || []).some(b => b.label === 'Compounding Machine');
+      const sweet = (s.badges || []).some(b => b.label === 'Sweet Spot');
+      const signalType = s.mbfTotal >= 75 ? 'MBF_EXTENDED'
+        : cm ? 'MBF_COMPOUNDER'
+        : sweet ? 'MBF_SWEET'
+        : 'MBF_SOLID';
+      return {
+        date, screener: 'multibagger', signalType,
+        ticker: s.ticker, name: s.name, sector: s.sector,
+        entry: s.price, pivot: null, stop: null, target: null, rr: null, sizePct: null,
+        score: s.mbfTotal,
+        regime: regime && regime.isBearMarket ? 'BEAR' : 'BULL',
+        extras: { qualityScore: s.qualityScore, badges: (s.badges || []).map(b => b.label) },
+      };
+    });
+    const lg = appendOutcomes(rows);
+    console.log(`  Outcomes (multibagger): +${lg.added} added (${lg.skipped} dupes/skipped, ${lg.total} total)`);
+  } catch (e) {
+    console.warn('  Outcome ledger append failed:', e.message);
+  }
+
   console.log(`\nDone — ${mbfStocks.length} candidates, ${high} high-conviction opportunities`);
 }
 

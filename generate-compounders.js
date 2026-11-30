@@ -90,7 +90,7 @@ function card(r) {
         <a class="tk" href="https://www.screener.in/company/${esc(r.ticker)}/" target="_blank" rel="noopener">${esc(r.name || r.ticker)}</a>
         ${stockActions.buttonsHtml({ ticker: r.ticker, name: r.name || r.ticker, price: r.price || 0, sector: r.sector, panel: panelFor(r) })}
       </span>
-      <div class="sub">${esc(r.ticker)}${r.sector ? ' · ' + esc(r.sector) : ''} · in cohort since ${esc(r.addedOn)} (${yrs} yr)${r.mbfNow != null ? ' · MBF ' + r.mbfNow : ''}${r.hasQuarterly ? '' : ' · <span class="tip" tabindex="0" data-tip="No quarterly results linked for this ticker yet, so drift is judged on the annual metrics only. The earnings fetch adds cohort names over successive runs.">annual data only</span>'}</div>
+      <div class="sub">${esc(r.ticker)}${r.sector ? ' · ' + esc(r.sector) : ''} · in cohort since ${esc(r.addedOn)} (${yrs} yr)${r.qualityNow != null ? ' · Quality ' + r.qualityNow : ''}${r.mbfNow != null ? ' · MBF ' + r.mbfNow : ''}${r.hasQuarterly ? '' : ' · <span class="tip" tabindex="0" data-tip="No quarterly results linked for this ticker yet, so drift is judged on the annual metrics only. The earnings fetch adds cohort names over successive runs.">annual data only</span>'}</div>
     </div>
     <div class="pos-state tip" tabindex="0" data-tip="${esc(S[2])}">${S[1]}</div>
   </div>
@@ -106,7 +106,7 @@ function card(r) {
 
   <div class="thesis"><span class="lbl tip" tabindex="0" data-tip="Generated from the fundamentals at first appearance in the screen — no writing required. The snapshot IS the thesis, which is what makes the break checkable.">Thesis at entry</span> ${esc(r.thesis)}</div>
   ${r.flags.length ? `<div class="flags">${r.flags.map(f => `<div class="flag ${f.sev}">${esc(f.text)}</div>`).join('')}</div>` : ''}
-  ${!r.stillQualifies && r.leftScreenOn ? `<div class="flag warn">Dropped out of the entry screen on ${esc(r.leftScreenOn)} — kept here so the record stays honest.</div>` : ''}
+  ${!r.stillQualifies && r.leftScreenOn ? `<div class="flag warn">Left the screen on ${esc(r.leftScreenOn)}${r.dropReason ? ' — ' + esc(r.dropReason) : ''} — kept here so the record stays honest. Rank falling out of the top ${RULES.cohortSize} is no longer a drop reason.</div>` : ''}
 </div>`;
 }
 
@@ -200,7 +200,7 @@ ${TOOLTIP_CSS}
     <h3>How this page works — and why it has no stop losses</h3>
     The screen picks this cohort itself from your existing data: <b>ROE ≥ ${RULES.roeMin}%, D/E ≤ ${RULES.deMax}, promoter ≥ ${RULES.promoterMin}%,
     5-year EPS CAGR ≥ ${RULES.eps5yMin}%, market cap ₹${RULES.mcapMin}&ndash;${RULES.mcapMax.toLocaleString('en-IN')} Cr</b>, liquid enough to trade &mdash;
-    ranked by MBF score, top ${RULES.cohortSize}. The first time a name qualifies its fundamentals are <b>snapshot</b>, and that snapshot <b>is</b> the thesis,
+    ranked by <b>Quality (E+Q+F)</b> for new slots, sticky once in. The first time a name qualifies its fundamentals are <b>snapshot</b>, and that snapshot <b>is</b> the thesis,
     so nothing needs writing. A thesis break is then measurable: ROE down ${DRIFT.roeDropPp}pp from entry, debt appearing, promoters selling ${DRIFT.promoterDropPp}pp,
     growth decaying, or a quarter of shrinking sales.<br><br>
     There are deliberately <b>no price stops, targets or trailing exits</b>. A stock that multiplies 10x draws down 30&ndash;50% more than once;
@@ -209,7 +209,7 @@ ${TOOLTIP_CSS}
   </div>
 
   <div class="stats">
-    <div class="stat"><div class="v">${live.length}</div><div class="l tip" tabindex="0" data-tip="Cohort size ${RULES.cohortSize}, chosen from ${eligibleCount} eligible names. The power-law maths wants enough positions to catch the 1-2 that matter.">In cohort</div></div>
+    <div class="stat"><div class="v">${live.length}</div><div class="l tip" tabindex="0" data-tip="Target size ${RULES.cohortSize} from ${eligibleCount} eligible names. Incumbents stay while they still pass ROE/D/E/promoter/EPS/mcap — they are not kicked for a hotter MBF print. New slots fill by Quality, not 1Y momentum.">In cohort</div></div>
     <div class="stat"><div class="v" style="color:var(--gn)">${intact}</div><div class="l">Thesis intact</div></div>
     <div class="stat"><div class="v" style="color:var(--yw)">${watch}</div><div class="l">Drifting</div></div>
     <div class="stat"><div class="v" style="color:var(--rd)">${broken}</div><div class="l">Broken</div></div>
@@ -226,7 +226,7 @@ ${TOOLTIP_CSS}
   ${legendHtml('The strategy behind this page (tap to expand)', [
     { title: 'The arithmetic', bodyHtml: '<p>A 10x over 8 years is <b>33% CAGR</b>, and it comes from earnings growth &times; re-rating. A company compounding EPS at 25% for 8 years grows earnings ~6x; if the P/E also expands 1.6&times; as the market notices, that is your 10x. Miss either leg and you get 3&ndash;4x.</p>' },
     { title: 'Why a cohort, not a few picks', bodyHtml: `<p>These portfolios follow a power law. Out of ~20 names held 7&ndash;10 years, typically 1&ndash;2 do 10x and carry the entire result, 3&ndash;5 do 2&ndash;4x, 8&ndash;10 go nowhere and 4&ndash;6 lose most of their value. You cannot know which in advance &mdash; hence ${RULES.cohortSize} names, each small enough that a total loss is survivable.</p>` },
-    { title: 'The sell rule', bodyHtml: `<p>Drift from the entry snapshot, never a price move: ROE falling ${DRIFT.roeDropPp}pp below entry or under ${DRIFT.roeFloor}% outright, D/E rising ${DRIFT.dePp} above entry, promoter holding down ${DRIFT.promoterDropPp}pp, 5-year EPS CAGR decaying ${DRIFT.eps5yDropPp}pp, or a quarter of shrinking sales. A flag is a prompt to look, not an instruction to sell.</p>` },
+    { title: 'The sell rule', bodyHtml: `<p>Drift from the entry snapshot, never a price move: ROE falling ${DRIFT.roeDropPp}pp below entry or under ${DRIFT.roeFloor}% outright, D/E rising ${DRIFT.dePp} above entry, promoter holding down ${DRIFT.promoterDropPp}pp, 5-year EPS CAGR decaying ${DRIFT.eps5yDropPp}pp, or a quarter of shrinking sales. A flag is a prompt to look, not an instruction to sell. Falling out of a top-${RULES.cohortSize} MBF ranking is <b>not</b> a sell — that was churning the cohort every few weeks.</p>` },
     { title: 'What this page cannot tell you', bodyHtml: '<p>Whether the strategy works. Your outcome ledger measures 5- and 20-day horizons over about three months of history &mdash; it cannot evaluate a 5-year thesis, and no engineering fixes that. The quarterly snapshots in <code>docs/compounder-log.jsonl</code> exist so that in three years there is a real record rather than a recollection.</p><p>Note also that names dropping out of the screen are kept and marked, not deleted &mdash; a cohort you can quietly edit after the fact teaches you nothing.</p>' },
   ])}
 </main>
@@ -241,6 +241,23 @@ ${stockActions.researchModalHtml}
 ${stockActions.js}
 <\/script>
 ${stockActions.sectorWindScript}
+<script>
+(function(){
+  function refreshLive(){
+    fetch('./live-prices.json?_=' + Date.now())
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(lp){
+        if (!lp || !lp.prices) return;
+        document.querySelectorAll('[data-live-px]').forEach(function(el){
+          var d = lp.prices[el.getAttribute('data-live-px')];
+          if (d && d.p != null) el.textContent = Number(d.p).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        });
+      }).catch(function(){});
+  }
+  setTimeout(refreshLive, 600);
+  setInterval(refreshLive, 5 * 60 * 1000);
+})();
+</script>
 </body></html>`;
 }
 
