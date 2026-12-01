@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Action Desk — Focused Execution Plan</title>
+<style>
+  :root {
+    --bg: #0b1117; --card: #121a24; --border: #223042;
+    --text: #e6edf3; --muted: #8b9bb0; --ac: #00d4aa;
+    --pos: #22c55e; --neg: #ef4444; --warn: #eab308; --info: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 48px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; }
+  .back-link { display: inline-block; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 0.85rem; }
+  .gate { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .gate .card { margin-bottom: 0; }
+  .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .big { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+  .pos { color: var(--pos); } .neg { color: var(--neg); } .warn { color: var(--warn); } .info { color: var(--info); }
+  h2 { margin: 0 0 6px; font-size: 1.12rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+  .sizer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #0e1620; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.85rem; }
+  .sizer label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .sizer input { width: 110px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sub { font-size: 0.76rem; color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; border: 1px solid var(--border); color: var(--muted); }
+  .pill.pos { border-color: rgba(34,197,94,.45); color: var(--pos); }
+  .pill.info { border-color: rgba(56,189,248,.45); color: var(--info); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+  .checklist { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 0.88rem; }
+  .checklist label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .scr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .scr-chip { background: #0e1620; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 0.78rem; }
+  .empty { text-align: center; color: var(--muted); padding: 18px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Action Desk</h1>
+      <div class="meta">Focused short-term &amp; long-term execution · Live prices as of 1/12/2026, 1:11:39 am IST</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="hub.html" class="back-link" style="color:var(--ac);border-color:rgba(0,212,170,.45)">&#x1F3E0; Site Index</a>
+      <a href="playbook.html" class="back-link" style="color:var(--warn)">Playbook Guide</a>
+      <a href="bestpicks.html" class="back-link" style="color:var(--text)">Best Picks</a>
+    </div>
+  </header>
+
+  <!-- 1. MARKET GATE -->
+  <section class="gate">
+    <div class="card">
+      <div class="label">1. Market Regime Gate</div>
+      <div class="big pos">BULL — NORMAL SIZE</div>
+      <div class="sub">Nifty ₹25,607.20 vs 26EMA ₹24,694.73 · 22D +12.5% · Today +2.12%</div>
+    </div>
+    <div class="card">
+      <div class="label">2. Capital Split Rule</div>
+      <div class="big info">70% Core · 30% Swing</div>
+      <div class="sub">Keep long-term compounders separate from short-term swing trades.</div>
+    </div>
+    <div class="card">
+      <div class="label">3. Pre-Trade Checklist</div>
+      <div class="checklist">
+        <label><input type="checkbox" id="chk1"> Regime OK</label>
+        <label><input type="checkbox" id="chk2"> Not extended (&le;2.5%)</label>
+        <label><input type="checkbox" id="chk3"> Stop &amp; size set</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SHORT-TERM A+ SETUPS -->
+  <section class="card" style="margin-top:18px">
+    <h2>
+      <span>Short-Term Swing Setups (Top 5 · Non-Extended Only)</span>
+      <span class="sub">Filtered to &le;2.5% above pivot</span>
+    </h2>
+    <div class="hint">Chasing 5–10%+ extended moves has negative alpha in your ledger. Only at-pivot / below-pivot setups appear here.</div>
+    <div class="sizer">
+      <label>Swing Capital (&#8377;): <input type="number" id="capInput" value="500000" step="25000" min="10000"></label>
+      <label>Risk per Trade (%): <input type="number" id="riskInput" value="1.0" step="0.25" min="0.25" max="5"></label>
+      <span class="sub" id="riskBudgetText">Max loss per trade: &#8377;5,000</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table id="shortTermTable">
+        <thead>
+          <tr>
+            <th>Stock</th><th>Status</th><th class="num">Live</th><th class="num">Entry / Pivot</th>
+            <th class="num">Stop</th><th class="num">Target</th><th class="num">R:R</th>
+            <th class="num">WinProb</th><th class="num">Qty (Pos &#8377;)</th>
+          </tr>
+        </thead>
+        <tbody><tr data-entry="1647.00" data-stop="1553.90" data-risk="93.10">
+      <td><strong>GESHIP</strong><div class="sub">The Great Eastern Shipping Company Limited</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹1,559.90</td>
+      <td class="num">₹1,647.00<div class="sub pos">-5.3% (below)</div></td>
+      <td class="num neg">₹1,553.90</td>
+      <td class="num pos">₹1,798.00</td>
+      <td class="num">1.62R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="762.90" data-stop="710.46" data-risk="52.44">
+      <td><strong>WELENT</strong><div class="sub">Welspun Enterprises Limited</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹715.20</td>
+      <td class="num">₹762.90<div class="sub pos">-6.3% (below)</div></td>
+      <td class="num neg">₹710.46</td>
+      <td class="num pos">₹841.90</td>
+      <td class="num">1.51R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="2503.00" data-stop="2307.64" data-risk="195.36">
+      <td><strong>LUMAXTECH</strong><div class="sub">Lumax AutoTechnologies Ltd</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹2,499.30</td>
+      <td class="num">₹2,503.00<div class="sub pos">-0.1% (below)</div></td>
+      <td class="num neg">₹2,307.64</td>
+      <td class="num pos">₹2,792.72</td>
+      <td class="num">1.48R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="924.75" data-stop="878.69" data-risk="46.06">
+      <td><strong>SHREEJISPG</strong><div class="sub">Shreeji Shipping Global Ltd</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹922.55</td>
+      <td class="num">₹924.75<div class="sub pos">-0.2% (below)</div></td>
+      <td class="num neg">₹878.69</td>
+      <td class="num pos">₹993.06</td>
+      <td class="num">1.48R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="1047.25" data-stop="961.83" data-risk="85.42">
+      <td><strong>AARTIPHARM</strong><div class="sub">Aarti Pharmalabs Ltd</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹1,026.45</td>
+      <td class="num">₹1,047.25<div class="sub pos">-2.0% (below)</div></td>
+      <td class="num neg">₹961.83</td>
+      <td class="num pos">₹1,173.93</td>
+      <td class="num">1.48R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. LONG-TERM CORE -->
+  <div class="grid2">
+    <section class="card">
+      <h2><span>Long-Term Compounders (Core Cohort)</span></h2>
+      <div class="hint">Accumulate in tranches when price is near entry / pullback (&le;+5%).</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Stock</th><th>Sector</th><th class="num">Live</th><th class="num">Cohort Entry</th><th class="num">vs Entry</th><th>Action</th></tr>
+          </thead>
+          <tbody><tr>
+      <td><strong>SILVERTUC</strong><div class="sub">Silver Touch Technologies Ltd</div></td>
+      <td>Information Technology</td>
+      <td class="num">₹123.60</td>
+      <td class="num">₹195.17</td>
+      <td class="num pos">-36.7%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>RADHIKAJWE</strong><div class="sub">Radhika Jeweltech Ltd</div></td>
+      <td>Consumer Discretionary</td>
+      <td class="num">₹58.31</td>
+      <td class="num">₹90.00</td>
+      <td class="num pos">-35.2%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>INDOTECH</strong><div class="sub">Indo Tech Transformers Ltd</div></td>
+      <td>Industrials</td>
+      <td class="num">₹2,473.60</td>
+      <td class="num">₹3,480.10</td>
+      <td class="num pos">-28.9%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>MPSLTD</strong><div class="sub">MPS Ltd</div></td>
+      <td>Communication Services</td>
+      <td class="num">₹2,087.80</td>
+      <td class="num">₹2,830.00</td>
+      <td class="num pos">-26.2%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>GOCLCORP</strong><div class="sub">Gocl Corporation Ltd</div></td>
+      <td>Materials</td>
+      <td class="num">₹324.80</td>
+      <td class="num">₹435.35</td>
+      <td class="num pos">-25.4%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>GVPIL</strong><div class="sub">Ge Power India Ltd</div></td>
+      <td>Industrials</td>
+      <td class="num">₹569.55</td>
+      <td class="num">₹731.15</td>
+      <td class="num pos">-22.1%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>VIKRAMSOLR</strong><div class="sub">Vikram Solar Ltd</div></td>
+      <td>Industrials</td>
+      <td class="num">₹140.32</td>
+      <td class="num">₹175.79</td>
+      <td class="num pos">-20.2%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><strong>CRIZAC</strong><div class="sub">Crizac Ltd</div></td>
+      <td>Consumer Discretionary</td>
+      <td class="num">₹144.07</td>
+      <td class="num">₹177.31</td>
+      <td class="num pos">-18.7%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>Trending Value (Quality + Valuation)</span></h2>
+      <div class="hint">High-ROCE / ROE names ranked by composite value + momentum.</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Stock</th><th>Sector</th><th class="num">Live</th><th class="num">ROCE</th><th class="num">ROE</th><th class="num">6M Ret</th></tr>
+          </thead>
+          <tbody><tr>
+      <td><strong>SOUTHBANK</strong><div class="sub">The South Indian Bank Limited</div></td>
+      <td>Financials</td>
+      <td class="num">₹57.97</td>
+      <td class="num">10.5%</td>
+      <td class="num">13.5%</td>
+      <td class="num">+61.7%</td>
+    </tr>
+<tr>
+      <td><strong>UFLEX</strong><div class="sub">Uflex Ltd</div></td>
+      <td>Materials</td>
+      <td class="num">₹581.00</td>
+      <td class="num">8.0%</td>
+      <td class="num">4.1%</td>
+      <td class="num">+59.7%</td>
+    </tr>
+<tr>
+      <td><strong>UTTAMSUGAR</strong><div class="sub">Uttam Sugar Mills Ltd</div></td>
+      <td>Consumer Staples</td>
+      <td class="num">₹376.90</td>
+      <td class="num">17.6%</td>
+      <td class="num">11.7%</td>
+      <td class="num">+58.4%</td>
+    </tr>
+<tr>
+      <td><strong>KTKBANK</strong><div class="sub">The Karnataka Bank Limited</div></td>
+      <td>Financials</td>
+      <td class="num">₹323.30</td>
+      <td class="num">8.0%</td>
+      <td class="num">10.4%</td>
+      <td class="num">+49.6%</td>
+    </tr>
+<tr>
+      <td><strong>SMCGLOBAL</strong><div class="sub">SMC Global Securities Ltd</div></td>
+      <td>Financials</td>
+      <td class="num">₹83.34</td>
+      <td class="num">5.3%</td>
+      <td class="num">8.1%</td>
+      <td class="num">+47.9%</td>
+    </tr>
+<tr>
+      <td><strong>ARIES</strong><div class="sub">Aries Agro Ltd (CN)</div></td>
+      <td>Materials</td>
+      <td class="num">₹542.25</td>
+      <td class="num">19.9%</td>
+      <td class="num">13.6%</td>
+      <td class="num">+47.5%</td>
+    </tr>
+<tr>
+      <td><strong>PNB</strong><div class="sub">Punjab National Bank</div></td>
+      <td>Financials</td>
+      <td class="num">₹149.50</td>
+      <td class="num">9.2%</td>
+      <td class="num">12.9%</td>
+      <td class="num">+45.3%</td>
+    </tr>
+<tr>
+      <td><strong>JAYBARMARU</strong><div class="sub">Jay Bharat Maruti Ltd</div></td>
+      <td>Consumer Discretionary</td>
+      <td class="num">₹128.74</td>
+      <td class="num">15.4%</td>
+      <td class="num">22.2%</td>
+      <td class="num">+44.5%</td>
+    </tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4. EDGE & DISCIPLINE -->
+  <section class="card">
+    <h2><span>Edge &amp; Discipline Proof (from Score Lab)</span></h2>
+    <div class="hint">Why we filter out extended entries and don't blindly follow inverted raw scores:</div>
+    <div class="grid2">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Entry Extension vs Pivot</th><th class="num">Episodes</th><th class="num">Med Alpha</th><th class="num">Beat Nifty</th></tr></thead>
+          <tbody><tr>
+      <td>1 below pivot</td>
+      <td class="num">968</td>
+      <td class="num pos">+0.22%</td>
+      <td class="num">51%</td>
+    </tr>
+<tr>
+      <td>2 at pivot (0-2%)</td>
+      <td class="num">2508</td>
+      <td class="num pos">+0.31%</td>
+      <td class="num">51%</td>
+    </tr>
+<tr>
+      <td>3 mild (2-5%)</td>
+      <td class="num">398</td>
+      <td class="num ">-0.26%</td>
+      <td class="num">49%</td>
+    </tr>
+<tr>
+      <td>4 extended (5-10%)</td>
+      <td class="num">103</td>
+      <td class="num neg">-3.72%</td>
+      <td class="num">40%</td>
+    </tr>
+<tr>
+      <td>5 chased (10%+)</td>
+      <td class="num">18</td>
+      <td class="num neg">-2.44%</td>
+      <td class="num">44%</td>
+    </tr></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="label">Screener Score Ordering Verdict</div>
+        <div class="scr-chips"><span class="scr-chip"><strong>apex</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>bestpicks</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>bestpicks-holdout</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>breakout2</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>confluence</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>creamy</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>debate</strong> <span class="warn">FLAT</span></span> <span class="scr-chip"><strong>sniper</strong> <span class="warn">INSUFFICIENT</span></span> <span class="scr-chip"><strong>trendingvalue</strong> <span class="pos">PREDICTIVE</span></span> <span class="scr-chip"><strong>triggers</strong> <span class="neg">INVERTED</span></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const capEl = document.getElementById('capInput');
+  const riskEl = document.getElementById('riskInput');
+  const budgetEl = document.getElementById('riskBudgetText');
+  const savedCap = localStorage.getItem('ad_cap');
+  const savedRisk = localStorage.getItem('ad_risk');
+  if (savedCap) capEl.value = savedCap;
+  if (savedRisk) riskEl.value = savedRisk;
+
+  function recalc() {
+    const cap = Math.max(0, Number(capEl.value) || 0);
+    const riskPct = Math.max(0, Number(riskEl.value) || 0);
+    localStorage.setItem('ad_cap', cap);
+    localStorage.setItem('ad_risk', riskPct);
+    const riskRs = cap * (riskPct / 100);
+    budgetEl.textContent = 'Max loss per trade: ₹' + Math.round(riskRs).toLocaleString('en-IN');
+
+    document.querySelectorAll('#shortTermTable tbody tr[data-risk]').forEach(tr => {
+      const riskPerShare = Number(tr.dataset.risk);
+      const entry = Number(tr.dataset.entry);
+      const qtyCell = tr.querySelector('.qty-cell strong');
+      const valCell = tr.querySelector('.val-cell');
+      if (!riskPerShare || riskPerShare <= 0) return;
+      const qty = Math.floor(riskRs / riskPerShare);
+      const posVal = qty * entry;
+      qtyCell.textContent = qty.toLocaleString('en-IN') + ' sh';
+      valCell.textContent = '₹' + Math.round(posVal).toLocaleString('en-IN');
+    });
+  }
+
+  capEl.addEventListener('input', recalc);
+  riskEl.addEventListener('input', recalc);
+  recalc();
+})();
+</script>
+</body>
+</html>

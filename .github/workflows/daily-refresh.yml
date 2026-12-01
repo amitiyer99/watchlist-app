@@ -207,6 +207,7 @@ jobs:
         run: |
           node generate-triggers.js
           node generate-sniper.js
+          node generate-action-desk.js
 
       # Long-horizon compounder cohort. The screen picks its own members, but drift
       # detection reads the quarterly fundamentals — so it must run after the earnings
@@ -308,7 +309,7 @@ jobs:
                    docs/feature-report.json feature-history.jsonl \
                    docs/delivery.json docs/rocket.html docs/rocket-tickers.json docs/rocket-diagnostics.json \
                    docs/earnings-calendar.json docs/fii-dii.json \
-                   docs/surveillance.json docs/deals.json docs/fiidii.html docs/sniper.html docs/investors.html \
+                   docs/surveillance.json docs/deals.json docs/fiidii.html docs/sniper.html docs/action-desk.html docs/investors.html \
                    docs/apex-tickers.json docs/creamy-tickers.json docs/multibagger-tickers.json \
                    docs/indianresearch-tickers.json docs/pipeline-audit.json \
                    docs/breakout2.html docs/breakout2-data.json docs/nse-tickers.json \
