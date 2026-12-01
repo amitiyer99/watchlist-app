@@ -35,8 +35,6 @@
   .sub { font-size: 0.76rem; color: var(--muted); }
   .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; border: 1px solid var(--border); color: var(--muted); }
   .pill.pos { border-color: rgba(34,197,94,.45); color: var(--pos); }
-  .pill.neg { border-color: rgba(239,68,68,.45); color: var(--neg); }
-  .pill.warn { border-color: rgba(234,179,8,.45); color: var(--warn); }
   .pill.info { border-color: rgba(56,189,248,.45); color: var(--info); }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
   .checklist { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 0.88rem; }
@@ -149,7 +147,7 @@ html[data-theme="light"] #ap-modal{box-shadow:0 4px 20px rgba(0,0,0,.12)}
   <header>
     <div>
       <h1>Action Desk</h1>
-      <div class="meta">Focused short-term &amp; long-term execution · Live prices as of 1/12/2026, 1:09:18 pm IST</div>
+      <div class="meta">Focused short-term &amp; long-term execution · Live prices as of 1/12/2026, 1:29:48 pm IST</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="hub.html" class="back-link" style="color:var(--ac);border-color:rgba(0,212,170,.45)">&#x1F3E0; Site Index</a>
@@ -163,7 +161,7 @@ html[data-theme="light"] #ap-modal{box-shadow:0 4px 20px rgba(0,0,0,.12)}
     <div class="card">
       <div class="label">1. Market Regime Gate</div>
       <div class="big pos">BULL — NORMAL SIZE</div>
-      <div class="sub">Nifty ₹26,150.55 vs 26EMA ₹24,802.57 · 22D +14.9% · Today -0.90%</div>
+      <div class="sub">Nifty ₹26,150.55 vs 26EMA ₹24,802.57 · 22D +14.9% · Today -0.91%</div>
     </div>
     <div class="card">
       <div class="label">2. Capital Split Rule</div>
@@ -184,9 +182,9 @@ html[data-theme="light"] #ap-modal{box-shadow:0 4px 20px rgba(0,0,0,.12)}
   <section class="card" style="margin-top:18px">
     <h2>
       <span>Short-Term Swing Setups (Top 5 · Non-Extended Only)</span>
-      <span class="sub">Ranked: Sniper &rarr; Live &rarr; Stage 2 &rarr; WinProb &rarr; Master &rarr; Screener Overlap</span>
+      <span class="sub">Filtered to &le;2.5% above pivot</span>
     </h2>
-    <div class="hint">Chasing 5–10%+ extended moves has negative alpha. Only at-pivot / below-pivot (&le;2.5%) setups appear here; <strong>ARMED</strong> means wait for pivot break.</div>
+    <div class="hint">Chasing 5–10%+ extended moves has negative alpha in your ledger. Only at-pivot / below-pivot setups appear here.</div>
     <div class="sizer">
       <label>Swing Capital (&#8377;): <input type="number" id="capInput" value="500000" step="25000" min="10000"></label>
       <label>Risk per Trade (%): <input type="number" id="riskInput" value="1.0" step="0.25" min="0.25" max="5"></label>
@@ -198,94 +196,65 @@ html[data-theme="light"] #ap-modal{box-shadow:0 4px 20px rgba(0,0,0,.12)}
           <tr>
             <th>Stock</th><th>Status</th><th class="num">Live</th><th class="num">Entry / Pivot</th>
             <th class="num">Stop</th><th class="num">Target</th><th class="num">R:R</th>
-            <th class="num">Master</th><th class="num">Qty (Pos &#8377;)</th>
+            <th class="num">WinProb</th><th class="num">Qty (Pos &#8377;)</th>
           </tr>
         </thead>
-        <tbody><tr data-entry="773.40" data-stop="703.58" data-risk="69.82">
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/knowledge-marine-and-engineering-works-KME" target="_blank" rel="noopener"><strong>KMEW</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="KMEW" data-alert-price="725.3" data-alert-name="Knowledge Marine &amp; Engineering Works Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="KMEW" data-r-name="Knowledge Marine &amp; Engineering Works Ltd" data-r-price="725.3" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹725.30&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹773.40&quot;,&quot;-6.2% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹703.58&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹876.94&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;Master / WinProb&quot;,&quot;77 / 49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div>
-        <div class="sub">Knowledge Marine &amp; Engineering Works Ltd</div>
-        <div class="sub">breakout2 + multibagger + indianresearch</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:77</span> <span class="pill pos" title="Held by 1 marquee investor(s)">&#x1F3C6; 1</span></div>
-      </td>
+        <tbody><tr data-entry="1047.25" data-stop="961.83" data-risk="85.42">
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/aarti-pharmalabs-AART" target="_blank" rel="noopener"><strong>AARTIPHARM</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="AARTIPHARM" data-alert-price="1040.5" data-alert-name="Aarti Pharmalabs Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="AARTIPHARM" data-r-name="Aarti Pharmalabs Ltd" data-r-price="1040.5" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹1,040.50&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹1,047.25&quot;,&quot;-0.6% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹961.83&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹1,173.93&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;WinProb&quot;,&quot;49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Health Care · Nifty Pharma &amp; Healthcare in 🔥 Strong Uptrend (Score: 100/100)" title="Health Care · Nifty Pharma &amp; Healthcare in 🔥 Strong Uptrend (Score: 100/100)">🟢 Tailwind</span></div><div class="sub">Aarti Pharmalabs Ltd</div></td>
       <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
-      <td class="num">₹725.30</td>
-      <td class="num">₹773.40<div class="sub pos">-6.2% (below)</div></td>
-      <td class="num neg">₹703.58</td>
-      <td class="num pos">₹876.94</td>
+      <td class="num">₹1,040.50</td>
+      <td class="num">₹1,047.25<div class="sub pos">-0.6% (below)</div></td>
+      <td class="num neg">₹961.83</td>
+      <td class="num pos">₹1,173.93</td>
       <td class="num">1.48R</td>
-      <td class="num">77<div class="sub">49% wp</div></td>
-      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
-    </tr>
-<tr data-entry="172.00" data-stop="162.84" data-risk="9.16">
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/tourism-finance-corporation-of-india-TFCI" target="_blank" rel="noopener"><strong>TFCILTD</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="TFCILTD" data-alert-price="175.31" data-alert-name="Tourism Finance Corporation of India Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="TFCILTD" data-r-name="Tourism Finance Corporation of India Ltd" data-r-price="175.31" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹175.31&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹172.00&quot;,&quot;+1.9% (at pivot)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹162.84&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹185.58&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;Master / WinProb&quot;,&quot;73 / 49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">Tourism Finance Corporation of India Ltd</div>
-        <div class="sub">breakout2 + creamy</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:73</span></div>
-      </td>
-      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
-      <td class="num">₹175.31</td>
-      <td class="num">₹172.00<div class="sub warn">+1.9% (at pivot)</div></td>
-      <td class="num neg">₹162.84</td>
-      <td class="num pos">₹185.58</td>
-      <td class="num">1.48R</td>
-      <td class="num">73<div class="sub">49% wp</div></td>
-      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
-    </tr>
-<tr data-entry="3630.00" data-stop="3359.42" data-risk="270.58">
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/tanfac-industries-TAMF" target="_blank" rel="noopener"><strong>TANFACIND</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="TANFACIND" data-alert-price="3473.9" data-alert-name="Tanfac Industries Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="TANFACIND" data-r-name="Tanfac Industries Ltd" data-r-price="3473.9" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹3,473.90&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹3,630.00&quot;,&quot;-4.3% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹3,359.42&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹4,031.27&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;Master / WinProb&quot;,&quot;72 / 49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div>
-        <div class="sub">Tanfac Industries Ltd</div>
-        <div class="sub">breakout2 + creamy + multibagger</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:72</span> <span class="pill pos" title="Held by 1 marquee investor(s)">&#x1F3C6; 1</span></div>
-      </td>
-      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
-      <td class="num">₹3,473.90</td>
-      <td class="num">₹3,630.00<div class="sub pos">-4.3% (below)</div></td>
-      <td class="num neg">₹3,359.42</td>
-      <td class="num pos">₹4,031.27</td>
-      <td class="num">1.48R</td>
-      <td class="num">72<div class="sub">49% wp</div></td>
-      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
-    </tr>
-<tr data-entry="834.50" data-stop="769.90" data-risk="64.60">
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/tips-industries-TIPS" target="_blank" rel="noopener"><strong>TIPSMUSIC</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="TIPSMUSIC" data-alert-price="776.1" data-alert-name="Tips Music Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="TIPSMUSIC" data-r-name="Tips Music Ltd" data-r-price="776.1" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹776.10&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹834.50&quot;,&quot;-7.0% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹769.90&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹930.30&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;Master / WinProb&quot;,&quot;71 / 49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Communication Services · Nifty Media in 📈 Uptrend (Score: 63/100)" title="Communication Services · Nifty Media in 📈 Uptrend (Score: 63/100)">🟢 Tailwind</span></div>
-        <div class="sub">Tips Music Ltd</div>
-        <div class="sub">breakout2 + creamy + multibagger + indianresearch</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:71</span></div>
-      </td>
-      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
-      <td class="num">₹776.10</td>
-      <td class="num">₹834.50<div class="sub pos">-7.0% (below)</div></td>
-      <td class="num neg">₹769.90</td>
-      <td class="num pos">₹930.30</td>
-      <td class="num">1.48R</td>
-      <td class="num">71<div class="sub">49% wp</div></td>
+      <td class="num">49%</td>
       <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
     </tr>
 <tr data-entry="2050.90" data-stop="1876.30" data-risk="174.60">
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/raghav-productivity-enhancers-RPE" target="_blank" rel="noopener"><strong>RPEL</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="RPEL" data-alert-price="2008" data-alert-name="Raghav Productivity Enhancers Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="RPEL" data-r-name="Raghav Productivity Enhancers Ltd" data-r-price="2008" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹2,008.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹2,050.90&quot;,&quot;-2.1% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹1,876.30&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹2,309.83&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;Master / WinProb&quot;,&quot;70 / 49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div>
-        <div class="sub">Raghav Productivity Enhancers Ltd</div>
-        <div class="sub">breakout2 + multibagger + indianresearch</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:70</span></div>
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/raghav-productivity-enhancers-RPE" target="_blank" rel="noopener"><strong>RPEL</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="RPEL" data-alert-price="2004.5" data-alert-name="Raghav Productivity Enhancers Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="RPEL" data-r-name="Raghav Productivity Enhancers Ltd" data-r-price="2004.5" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹2,004.50&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹2,050.90&quot;,&quot;-2.3% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹1,876.30&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹2,309.83&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;WinProb&quot;,&quot;49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div><div class="sub">Raghav Productivity Enhancers Ltd</div></td>
       <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
-      <td class="num">₹2,008.00</td>
-      <td class="num">₹2,050.90<div class="sub pos">-2.1% (below)</div></td>
+      <td class="num">₹2,004.50</td>
+      <td class="num">₹2,050.90<div class="sub pos">-2.3% (below)</div></td>
       <td class="num neg">₹1,876.30</td>
       <td class="num pos">₹2,309.83</td>
       <td class="num">1.48R</td>
-      <td class="num">70<div class="sub">49% wp</div></td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="2503.00" data-stop="2291.58" data-risk="211.42">
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/lumax-autotechnologies-LUAT" target="_blank" rel="noopener"><strong>LUMAXTECH</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="LUMAXTECH" data-alert-price="2418.4" data-alert-name="Lumax AutoTechnologies Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="LUMAXTECH" data-r-name="Lumax AutoTechnologies Ltd" data-r-price="2418.4" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹2,418.40&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹2,503.00&quot;,&quot;-3.4% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹2,291.58&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹2,816.54&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;WinProb&quot;,&quot;49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)" title="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)">🟢 Tailwind</span></div><div class="sub">Lumax AutoTechnologies Ltd</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹2,418.40</td>
+      <td class="num">₹2,503.00<div class="sub pos">-3.4% (below)</div></td>
+      <td class="num neg">₹2,291.58</td>
+      <td class="num pos">₹2,816.54</td>
+      <td class="num">1.48R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="1075.00" data-stop="1009.06" data-risk="65.94">
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/alembic-pharmaceuticals-ALEM" target="_blank" rel="noopener"><strong>APLLTD</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="APLLTD" data-alert-price="1024.9" data-alert-name="Alembic Pharmaceuticals Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="APLLTD" data-r-name="Alembic Pharmaceuticals Ltd" data-r-price="1024.9" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹1,024.90&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹1,075.00&quot;,&quot;-4.7% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹1,009.06&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹1,172.79&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;WinProb&quot;,&quot;49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Health Care · Nifty Pharma &amp; Healthcare in 🔥 Strong Uptrend (Score: 100/100)" title="Health Care · Nifty Pharma &amp; Healthcare in 🔥 Strong Uptrend (Score: 100/100)">🟢 Tailwind</span></div><div class="sub">Alembic Pharmaceuticals Ltd</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹1,024.90</td>
+      <td class="num">₹1,075.00<div class="sub pos">-4.7% (below)</div></td>
+      <td class="num neg">₹1,009.06</td>
+      <td class="num pos">₹1,172.79</td>
+      <td class="num">1.48R</td>
+      <td class="num">49%</td>
+      <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
+    </tr>
+<tr data-entry="3630.00" data-stop="3359.42" data-risk="270.58">
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/tanfac-industries-TAMF" target="_blank" rel="noopener"><strong>TANFACIND</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="TANFACIND" data-alert-price="3456" data-alert-name="Tanfac Industries Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="TANFACIND" data-r-name="Tanfac Industries Ltd" data-r-price="3456" data-r-panel="[{&quot;t&quot;:&quot;⚡ Short-Term Swing Plan&quot;,&quot;m&quot;:[[&quot;Status&quot;,&quot;ARMED&quot;,&quot;&quot;,&quot;&quot;],[&quot;Live&quot;,&quot;₹3,456.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Entry / Pivot&quot;,&quot;₹3,630.00&quot;,&quot;-4.8% (below)&quot;,&quot;&quot;],[&quot;Stop&quot;,&quot;₹3,359.42&quot;,&quot;&quot;,&quot;neg&quot;],[&quot;Target&quot;,&quot;₹4,031.27&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;R:R&quot;,&quot;1.48R&quot;,&quot;&quot;,&quot;&quot;],[&quot;WinProb&quot;,&quot;49%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div><div class="sub">Tanfac Industries Ltd</div></td>
+      <td><span class="pill">ARMED</span> <span class="pill info">Stage 2</span></td>
+      <td class="num">₹3,456.00</td>
+      <td class="num">₹3,630.00<div class="sub pos">-4.8% (below)</div></td>
+      <td class="num neg">₹3,359.42</td>
+      <td class="num pos">₹4,031.27</td>
+      <td class="num">1.48R</td>
+      <td class="num">49%</td>
       <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
     </tr></tbody>
       </table>
-    </div>
-    <div style="margin-top:12px">
-      <div class="label">Top 5 Overall Best Picks (Entry Readiness Check)</div>
-      <div class="scr-chips"><span class="scr-chip"><a class="stock-link" href="https://www.tickertape.in/stocks/agi-infra-AGI" target="_blank" rel="noopener"><strong>AGIIL</strong></a> <span class="sub">M:80</span> <span class="pill">NO TRIGGER</span></span> <span class="scr-chip"><a class="stock-link" href="https://www.tickertape.in/stocks/arisinfra-solutions-ARISN" target="_blank" rel="noopener"><strong>ARIS</strong></a> <span class="sub">M:79</span> <span class="pill">NO TRIGGER</span></span> <span class="scr-chip"><a class="stock-link" href="https://www.tickertape.in/stocks/knowledge-marine-and-engineering-works-KME" target="_blank" rel="noopener"><strong>KMEW</strong></a> <span class="sub">M:77</span> <span class="pill pos">IN TOP 5</span></span> <span class="scr-chip"><a class="stock-link" href="https://www.tickertape.in/stocks/aeroflex-industries-AER" target="_blank" rel="noopener"><strong>AEROFLEX</strong></a> <span class="sub">M:77</span> <span class="pill warn">ARMED / EXT</span></span> <span class="scr-chip"><a class="stock-link" href="https://www.tickertape.in/stocks/magellanic-cloud-MCLO" target="_blank" rel="noopener"><strong>MCLOUD</strong></a> <span class="sub">M:77</span> <span class="pill">NO TRIGGER</span></span></div>
     </div>
   </section>
 
@@ -293,106 +262,74 @@ html[data-theme="light"] #ap-modal{box-shadow:0 4px 20px rgba(0,0,0,.12)}
   <div class="grid2">
     <section class="card">
       <h2><span>Long-Term Compounders (Core Cohort)</span></h2>
-      <div class="hint">Sorted by pullback (&le;+5% vs entry) and Best Picks Master Score.</div>
+      <div class="hint">Accumulate in tranches when price is near entry / pullback (&le;+5%).</div>
       <div style="overflow-x:auto">
         <table>
           <thead>
             <tr><th>Stock</th><th>Sector</th><th class="num">Live</th><th class="num">Cohort Entry</th><th class="num">vs Entry</th><th>Action</th></tr>
           </thead>
           <tbody><tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/knowledge-marine-and-engineering-works-KME" target="_blank" rel="noopener"><strong>KMEW</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="KMEW" data-alert-price="725.3" data-alert-name="Knowledge Marine &amp; Engineering Works Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="KMEW" data-r-name="Knowledge Marine &amp; Engineering Works Ltd" data-r-price="725.3" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹725.30&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹720.90&quot;,&quot;2026-11-13&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;+0.6%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div>
-        <div class="sub">Knowledge Marine &amp; Engineering Works Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:77</span> <span class="pill pos" title="Held by 1 marquee investor(s)">&#x1F3C6; 1</span></div>
-      </td>
-      <td>Industrials</td>
-      <td class="num">₹725.30</td>
-      <td class="num">₹720.90</td>
-      <td class="num pos">+0.6%</td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/radhika-jeweltech-RADHIKAJWE" target="_blank" rel="noopener"><strong>RADHIKAJWE</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="RADHIKAJWE" data-alert-price="57.99" data-alert-name="Radhika Jeweltech Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="RADHIKAJWE" data-r-name="Radhika Jeweltech Ltd" data-r-price="57.99" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹57.99&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹90.00&quot;,&quot;2026-09-08&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-35.6%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)" title="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)">🟢 Tailwind</span></div><div class="sub">Radhika Jeweltech Ltd</div></td>
+      <td>Consumer Discretionary</td>
+      <td class="num">₹57.99</td>
+      <td class="num">₹90.00</td>
+      <td class="num pos">-35.6%</td>
       <td><span class="pill pos">ACCUMULATE</span></td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/ge-power-india-GVPIL" target="_blank" rel="noopener"><strong>GVPIL</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="GVPIL" data-alert-price="589.8" data-alert-name="Ge Power India Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="GVPIL" data-r-name="Ge Power India Ltd" data-r-price="589.8" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹589.80&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹731.15&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-19.3%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div>
-        <div class="sub">Ge Power India Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:74</span></div>
-      </td>
-      <td>Industrials</td>
-      <td class="num">₹589.80</td>
-      <td class="num">₹731.15</td>
-      <td class="num pos">-19.3%</td>
-      <td><span class="pill pos">ACCUMULATE</span></td>
-    </tr>
-<tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/shilchar-technologies-SHILCTECH" target="_blank" rel="noopener"><strong>SHILCTECH</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SHILCTECH" data-alert-price="3148.1" data-alert-name="Shilchar Technologies Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SHILCTECH" data-r-name="Shilchar Technologies Ltd" data-r-price="3148.1" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹3,148.10&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹3,889.00&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-19.1%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)" title="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">Shilchar Technologies Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:74</span></div>
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/silver-touch-technologies-SILVERTUC" target="_blank" rel="noopener"><strong>SILVERTUC</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SILVERTUC" data-alert-price="126.76" data-alert-name="Silver Touch Technologies Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SILVERTUC" data-r-name="Silver Touch Technologies Ltd" data-r-price="126.76" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹126.76&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹195.17&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-35.1%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)" title="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div><div class="sub">Silver Touch Technologies Ltd</div></td>
       <td>Information Technology</td>
-      <td class="num">₹3,148.10</td>
-      <td class="num">₹3,889.00</td>
-      <td class="num pos">-19.1%</td>
+      <td class="num">₹126.76</td>
+      <td class="num">₹195.17</td>
+      <td class="num pos">-35.1%</td>
       <td><span class="pill pos">ACCUMULATE</span></td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/indo-tech-transformers-INDOTECH" target="_blank" rel="noopener"><strong>INDOTECH</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="INDOTECH" data-alert-price="2506.3" data-alert-name="Indo Tech Transformers Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="INDOTECH" data-r-name="Indo Tech Transformers Ltd" data-r-price="2506.3" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹2,506.30&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹3,480.10&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-28.0%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div>
-        <div class="sub">Indo Tech Transformers Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:70</span></div>
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/indo-tech-transformers-INDOTECH" target="_blank" rel="noopener"><strong>INDOTECH</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="INDOTECH" data-alert-price="2520.9" data-alert-name="Indo Tech Transformers Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="INDOTECH" data-r-name="Indo Tech Transformers Ltd" data-r-price="2520.9" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹2,520.90&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹3,480.10&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-27.6%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div><div class="sub">Indo Tech Transformers Ltd</div></td>
       <td>Industrials</td>
-      <td class="num">₹2,506.30</td>
+      <td class="num">₹2,520.90</td>
       <td class="num">₹3,480.10</td>
-      <td class="num pos">-28.0%</td>
+      <td class="num pos">-27.6%</td>
       <td><span class="pill pos">ACCUMULATE</span></td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/gocl-corporation-GOCLCORP" target="_blank" rel="noopener"><strong>GOCLCORP</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="GOCLCORP" data-alert-price="330" data-alert-name="Gocl Corporation Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="GOCLCORP" data-r-name="Gocl Corporation Ltd" data-r-price="330" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹330.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹435.35&quot;,&quot;2026-09-07&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-24.2%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div>
-        <div class="sub">Gocl Corporation Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:69</span></div>
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/mps-MPSLTD" target="_blank" rel="noopener"><strong>MPSLTD</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="MPSLTD" data-alert-price="2109" data-alert-name="MPS Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="MPSLTD" data-r-name="MPS Ltd" data-r-price="2109" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹2,109.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹2,830.00&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-25.5%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Communication Services · Nifty Media in 📈 Uptrend (Score: 63/100)" title="Communication Services · Nifty Media in 📈 Uptrend (Score: 63/100)">🟢 Tailwind</span></div><div class="sub">MPS Ltd</div></td>
+      <td>Communication Services</td>
+      <td class="num">₹2,109.00</td>
+      <td class="num">₹2,830.00</td>
+      <td class="num pos">-25.5%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/gocl-corporation-GOCLCORP" target="_blank" rel="noopener"><strong>GOCLCORP</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="GOCLCORP" data-alert-price="329.15" data-alert-name="Gocl Corporation Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="GOCLCORP" data-r-name="Gocl Corporation Ltd" data-r-price="329.15" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹329.15&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹435.35&quot;,&quot;2026-09-07&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-24.4%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div><div class="sub">Gocl Corporation Ltd</div></td>
       <td>Materials</td>
-      <td class="num">₹330.00</td>
+      <td class="num">₹329.15</td>
       <td class="num">₹435.35</td>
-      <td class="num pos">-24.2%</td>
+      <td class="num pos">-24.4%</td>
       <td><span class="pill pos">ACCUMULATE</span></td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/jaykay-enterprises-JAYKAY" target="_blank" rel="noopener"><strong>JAYKAY</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="JAYKAY" data-alert-price="186.12" data-alert-name="Jaykay Enterprises Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="JAYKAY" data-r-name="Jaykay Enterprises Ltd" data-r-price="186.12" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹186.12&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹189.50&quot;,&quot;2026-09-22&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-1.8%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">Jaykay Enterprises Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:67</span></div>
-      </td>
-      <td>Financials</td>
-      <td class="num">₹186.12</td>
-      <td class="num">₹189.50</td>
-      <td class="num pos">-1.8%</td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/vikram-solar-VIKRAMSOLR" target="_blank" rel="noopener"><strong>VIKRAMSOLR</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="VIKRAMSOLR" data-alert-price="140" data-alert-name="Vikram Solar Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="VIKRAMSOLR" data-r-name="Vikram Solar Ltd" data-r-price="140" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹140.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹175.79&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-20.4%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div><div class="sub">Vikram Solar Ltd</div></td>
+      <td>Industrials</td>
+      <td class="num">₹140.00</td>
+      <td class="num">₹175.79</td>
+      <td class="num pos">-20.4%</td>
       <td><span class="pill pos">ACCUMULATE</span></td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/vadilal-industries-VADILALIND" target="_blank" rel="noopener"><strong>VADILALIND</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="VADILALIND" data-alert-price="7725" data-alert-name="Vadilal Industries Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="VADILALIND" data-r-name="Vadilal Industries Ltd" data-r-price="7725" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹7,725.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹7,409.00&quot;,&quot;2026-08-20&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;+4.3%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Staples · Nifty FMCG in 📈 Uptrend (Score: 58/100)" title="Consumer Staples · Nifty FMCG in 📈 Uptrend (Score: 58/100)">🟢 Tailwind</span></div>
-        <div class="sub">Vadilal Industries Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:64</span></div>
-      </td>
-      <td>Consumer Staples</td>
-      <td class="num">₹7,725.00</td>
-      <td class="num">₹7,409.00</td>
-      <td class="num pos">+4.3%</td>
-      <td><span class="pill pos">ACCUMULATE</span></td>
-    </tr>
-<tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/asm-technologies-ASMTEC" target="_blank" rel="noopener"><strong>ASMTEC</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="ASMTEC" data-alert-price="6369.95" data-alert-name="ASM Technologies Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="ASMTEC" data-r-name="ASM Technologies Ltd" data-r-price="6369.95" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹6,369.95&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹6,905.80&quot;,&quot;2026-09-16&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-7.8%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)" title="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">ASM Technologies Ltd</div>
-        <div style="margin-top:3px"><span class="pill info" title="Best Picks Master Score">M:63</span></div>
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/shilchar-technologies-SHILCTECH" target="_blank" rel="noopener"><strong>SHILCTECH</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SHILCTECH" data-alert-price="3100" data-alert-name="Shilchar Technologies Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SHILCTECH" data-r-name="Shilchar Technologies Ltd" data-r-price="3100" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹3,100.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹3,889.00&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-20.3%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)" title="Information Technology · Nifty IT in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div><div class="sub">Shilchar Technologies Ltd</div></td>
       <td>Information Technology</td>
-      <td class="num">₹6,369.95</td>
-      <td class="num">₹6,905.80</td>
-      <td class="num pos">-7.8%</td>
+      <td class="num">₹3,100.00</td>
+      <td class="num">₹3,889.00</td>
+      <td class="num pos">-20.3%</td>
+      <td><span class="pill pos">ACCUMULATE</span></td>
+    </tr>
+<tr>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/ge-power-india-GVPIL" target="_blank" rel="noopener"><strong>GVPIL</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="GVPIL" data-alert-price="588.1" data-alert-name="Ge Power India Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="GVPIL" data-r-name="Ge Power India Ltd" data-r-price="588.1" data-r-panel="[{&quot;t&quot;:&quot;🏦 Compounder Cohort&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹588.10&quot;,&quot;&quot;,&quot;&quot;],[&quot;Cohort Entry&quot;,&quot;₹731.15&quot;,&quot;2026-08-17&quot;,&quot;&quot;],[&quot;vs Entry&quot;,&quot;-19.6%&quot;,&quot;&quot;,&quot;pos&quot;],[&quot;Action&quot;,&quot;ACCUMULATE&quot;,&quot;&quot;,&quot;pos&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-neutral tip" tabindex="0" data-tip="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)" title="Industrials · Nifty Infrastructure is consolidating / neutral (Score: 49/100)">⚪ Neutral</span></div><div class="sub">Ge Power India Ltd</div></td>
+      <td>Industrials</td>
+      <td class="num">₹588.10</td>
+      <td class="num">₹731.15</td>
+      <td class="num pos">-19.6%</td>
       <td><span class="pill pos">ACCUMULATE</span></td>
     </tr></tbody>
         </table>
@@ -408,97 +345,65 @@ html[data-theme="light"] #ap-modal{box-shadow:0 4px 20px rgba(0,0,0,.12)}
             <tr><th>Stock</th><th>Sector</th><th class="num">Live</th><th class="num">ROCE</th><th class="num">ROE</th><th class="num">6M Ret</th></tr>
           </thead>
           <tbody><tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/south-indian-bank-SIBK" target="_blank" rel="noopener"><strong>SOUTHBANK</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SOUTHBANK" data-alert-price="58.63" data-alert-name="The South Indian Bank Limited" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SOUTHBANK" data-r-name="The South Indian Bank Limited" data-r-price="58.63" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹58.63&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#1&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;10.5%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;13.5%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+61.7%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">The South Indian Bank Limited</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/south-indian-bank-SIBK" target="_blank" rel="noopener"><strong>SOUTHBANK</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SOUTHBANK" data-alert-price="58.64" data-alert-name="The South Indian Bank Limited" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SOUTHBANK" data-r-name="The South Indian Bank Limited" data-r-price="58.64" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹58.64&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#1&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;10.5%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;13.5%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+61.7%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div><div class="sub">The South Indian Bank Limited</div></td>
       <td>Financials</td>
-      <td class="num">₹58.63</td>
+      <td class="num">₹58.64</td>
       <td class="num">10.5%</td>
       <td class="num">13.5%</td>
       <td class="num">+61.7%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/uflex-UFLX" target="_blank" rel="noopener"><strong>UFLEX</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="UFLEX" data-alert-price="589.95" data-alert-name="Uflex Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="UFLEX" data-r-name="Uflex Ltd" data-r-price="589.95" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹589.95&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#2&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;8.0%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;4.1%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+59.7%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div>
-        <div class="sub">Uflex Ltd</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/uflex-UFLX" target="_blank" rel="noopener"><strong>UFLEX</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="UFLEX" data-alert-price="589.6" data-alert-name="Uflex Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="UFLEX" data-r-name="Uflex Ltd" data-r-price="589.6" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹589.60&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#2&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;8.0%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;4.1%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+59.7%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div><div class="sub">Uflex Ltd</div></td>
       <td>Materials</td>
-      <td class="num">₹589.95</td>
+      <td class="num">₹589.60</td>
       <td class="num">8.0%</td>
       <td class="num">4.1%</td>
       <td class="num">+59.7%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/uttam-sugar-mills-UTSM" target="_blank" rel="noopener"><strong>UTTAMSUGAR</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="UTTAMSUGAR" data-alert-price="401.95" data-alert-name="Uttam Sugar Mills Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="UTTAMSUGAR" data-r-name="Uttam Sugar Mills Ltd" data-r-price="401.95" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹401.95&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#3&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;17.6%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;11.7%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+58.4%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Staples · Nifty FMCG in 📈 Uptrend (Score: 58/100)" title="Consumer Staples · Nifty FMCG in 📈 Uptrend (Score: 58/100)">🟢 Tailwind</span></div>
-        <div class="sub">Uttam Sugar Mills Ltd</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/uttam-sugar-mills-UTSM" target="_blank" rel="noopener"><strong>UTTAMSUGAR</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="UTTAMSUGAR" data-alert-price="402.35" data-alert-name="Uttam Sugar Mills Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="UTTAMSUGAR" data-r-name="Uttam Sugar Mills Ltd" data-r-price="402.35" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹402.35&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#3&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;17.6%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;11.7%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+58.4%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Staples · Nifty FMCG in 📈 Uptrend (Score: 58/100)" title="Consumer Staples · Nifty FMCG in 📈 Uptrend (Score: 58/100)">🟢 Tailwind</span></div><div class="sub">Uttam Sugar Mills Ltd</div></td>
       <td>Consumer Staples</td>
-      <td class="num">₹401.95</td>
+      <td class="num">₹402.35</td>
       <td class="num">17.6%</td>
       <td class="num">11.7%</td>
       <td class="num">+58.4%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/karnataka-bank-KBNK" target="_blank" rel="noopener"><strong>KTKBANK</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="KTKBANK" data-alert-price="325" data-alert-name="The Karnataka Bank Limited" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="KTKBANK" data-r-name="The Karnataka Bank Limited" data-r-price="325" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹325.00&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#4&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;8.0%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;10.4%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+49.6%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">The Karnataka Bank Limited</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/karnataka-bank-KBNK" target="_blank" rel="noopener"><strong>KTKBANK</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="KTKBANK" data-alert-price="326.1" data-alert-name="The Karnataka Bank Limited" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="KTKBANK" data-r-name="The Karnataka Bank Limited" data-r-price="326.1" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹326.10&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#4&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;8.0%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;10.4%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+49.6%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div><div class="sub">The Karnataka Bank Limited</div></td>
       <td>Financials</td>
-      <td class="num">₹325.00</td>
+      <td class="num">₹326.10</td>
       <td class="num">8.0%</td>
       <td class="num">10.4%</td>
       <td class="num">+49.6%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/smc-global-securities-SMC" target="_blank" rel="noopener"><strong>SMCGLOBAL</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SMCGLOBAL" data-alert-price="83.55" data-alert-name="SMC Global Securities Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SMCGLOBAL" data-r-name="SMC Global Securities Ltd" data-r-price="83.55" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹83.55&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#5&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;5.3%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;8.1%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+47.9%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div>
-        <div class="sub">SMC Global Securities Ltd</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/smc-global-securities-SMC" target="_blank" rel="noopener"><strong>SMCGLOBAL</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="SMCGLOBAL" data-alert-price="83.37" data-alert-name="SMC Global Securities Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="SMCGLOBAL" data-r-name="SMC Global Securities Ltd" data-r-price="83.37" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹83.37&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#5&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;5.3%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;8.1%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+47.9%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)" title="Financials · Nifty Services in 🔥 Strong Uptrend (Score: 71/100)">🟢 Tailwind</span></div><div class="sub">SMC Global Securities Ltd</div></td>
       <td>Financials</td>
-      <td class="num">₹83.55</td>
+      <td class="num">₹83.37</td>
       <td class="num">5.3%</td>
       <td class="num">8.1%</td>
       <td class="num">+47.9%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/aries-agro-ARAI" target="_blank" rel="noopener"><strong>ARIES</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="ARIES" data-alert-price="550.75" data-alert-name="Aries Agro Ltd (CN)" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="ARIES" data-r-name="Aries Agro Ltd (CN)" data-r-price="550.75" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹550.75&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#6&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;19.9%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;13.6%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+47.5%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div>
-        <div class="sub">Aries Agro Ltd (CN)</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/aries-agro-ARAI" target="_blank" rel="noopener"><strong>ARIES</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="ARIES" data-alert-price="550.85" data-alert-name="Aries Agro Ltd (CN)" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="ARIES" data-r-name="Aries Agro Ltd (CN)" data-r-price="550.85" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹550.85&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#6&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;19.9%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;13.6%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+47.5%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-head tip" tabindex="0" data-tip="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)" title="Materials · Nifty Metal in ⬇️ Strong Downtrend (Score: 22/100)">🔴 Headwind</span></div><div class="sub">Aries Agro Ltd (CN)</div></td>
       <td>Materials</td>
-      <td class="num">₹550.75</td>
+      <td class="num">₹550.85</td>
       <td class="num">19.9%</td>
       <td class="num">13.6%</td>
       <td class="num">+47.5%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/punjab-national-bank-PNBK" target="_blank" rel="noopener"><strong>PNB</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="PNB" data-alert-price="151.75" data-alert-name="Punjab National Bank" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="PNB" data-r-name="Punjab National Bank" data-r-price="151.75" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹151.75&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#7&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;9.2%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;12.9%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+45.3%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Banking · Nifty Bank in 🔥 Strong Uptrend (Score: 100/100)" title="Banking · Nifty Bank in 🔥 Strong Uptrend (Score: 100/100)">🟢 Tailwind</span></div>
-        <div class="sub">Punjab National Bank</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/punjab-national-bank-PNBK" target="_blank" rel="noopener"><strong>PNB</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="PNB" data-alert-price="151.55" data-alert-name="Punjab National Bank" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="PNB" data-r-name="Punjab National Bank" data-r-price="151.55" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹151.55&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#7&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;9.2%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;12.9%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+45.3%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Banking · Nifty Bank in 🔥 Strong Uptrend (Score: 100/100)" title="Banking · Nifty Bank in 🔥 Strong Uptrend (Score: 100/100)">🟢 Tailwind</span></div><div class="sub">Punjab National Bank</div></td>
       <td>Financials</td>
-      <td class="num">₹151.75</td>
+      <td class="num">₹151.55</td>
       <td class="num">9.2%</td>
       <td class="num">12.9%</td>
       <td class="num">+45.3%</td>
     </tr>
 <tr>
-      <td>
-        <div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/jay-bharat-maruti-JYBM" target="_blank" rel="noopener"><strong>JAYBARMARU</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="JAYBARMARU" data-alert-price="134.09" data-alert-name="Jay Bharat Maruti Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="JAYBARMARU" data-r-name="Jay Bharat Maruti Ltd" data-r-price="134.09" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹134.09&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#8&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;15.4%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;22.2%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+44.5%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)" title="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)">🟢 Tailwind</span></div>
-        <div class="sub">Jay Bharat Maruti Ltd</div>
-        
-      </td>
+      <td><div class="stk-cell"><a class="stock-link" href="https://www.tickertape.in/stocks/jay-bharat-maruti-JYBM" target="_blank" rel="noopener"><strong>JAYBARMARU</strong></a><span class="stock-actions"><button type="button" class="alert-btn" data-alert-ticker="JAYBARMARU" data-alert-price="133.88" data-alert-name="Jay Bharat Maruti Ltd" title="Set price alert">&#x1F514;</button><button type="button" class="research-btn" data-r-ticker="JAYBARMARU" data-r-name="Jay Bharat Maruti Ltd" data-r-price="133.88" data-r-panel="[{&quot;t&quot;:&quot;💎 Trending Value&quot;,&quot;m&quot;:[[&quot;Live&quot;,&quot;₹133.88&quot;,&quot;&quot;,&quot;&quot;],[&quot;Rank&quot;,&quot;#8&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROCE&quot;,&quot;15.4%&quot;,&quot;&quot;,&quot;&quot;],[&quot;ROE&quot;,&quot;22.2%&quot;,&quot;&quot;,&quot;&quot;],[&quot;6M Ret&quot;,&quot;+44.5%&quot;,&quot;&quot;,&quot;&quot;]],&quot;s&quot;:[]}]" title="AI Deep Research">&#x1F9E0;</button></span><span class="wind-badge wind-tail tip" tabindex="0" data-tip="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)" title="Consumer Discretionary · Nifty Auto in 🔥 Strong Uptrend (Score: 80/100)">🟢 Tailwind</span></div><div class="sub">Jay Bharat Maruti Ltd</div></td>
       <td>Consumer Discretionary</td>
-      <td class="num">₹134.09</td>
+      <td class="num">₹133.88</td>
       <td class="num">15.4%</td>
       <td class="num">22.2%</td>
       <td class="num">+44.5%</td>
