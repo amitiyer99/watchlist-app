@@ -16,6 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const { HUB_BACK_LINK } = require('./lib/hub-nav');
 const { fmtPrice, esc } = require('./lib/format');
+const stockActions = require('./lib/stock-actions');
+const { tickertapeUrl } = require('./lib/tickertape');
 
 const OUTPUT_PATH = path.join(__dirname, 'docs', 'action-desk.html');
 
@@ -67,6 +69,7 @@ function pickShortTermSetups(triggersData, bestPicksList, pricesMap) {
       ticker: r.ticker,
       name: r.name || bp?.name || r.ticker,
       sector: r.sector || bp?.sector || '',
+      url: r.url || bp?.url || null,
       kind: r._kind,
       state: r.state || r._kind,
       price: livePrice,
@@ -132,6 +135,7 @@ function pickTrendingValue(tvList, pricesMap) {
     name: r.name || r.ticker,
     sector: r.sector || '',
     rank: r.rank ?? null,
+    url: r.url || null,
     price: pricesMap[r.ticker]?.p ?? r.price ?? null,
     composite: r.composite ?? null,
     roe: r.roe ?? null,
@@ -168,8 +172,24 @@ function renderHtml() {
     const kindBadge = s.kind === 'LIVE'
       ? '<span class="pill pos">LIVE</span>'
       : '<span class="pill">ARMED</span>';
+    const href = tickertapeUrl(s.ticker, { name: s.name, url: s.url });
+    const panel = [
+      {
+        title: '⚡ Short-Term Swing Plan',
+        metrics: [
+          { label: 'Status', val: s.kind, cls: s.kind === 'LIVE' ? 'pos' : '' },
+          { label: 'Live', val: fmtPrice(s.price) },
+          { label: 'Entry / Pivot', val: fmtPrice(s.entry), sub: zoneTxt },
+          { label: 'Stop', val: fmtPrice(s.stop), cls: 'neg' },
+          { label: 'Target', val: s.target ? fmtPrice(s.target) : '—', cls: 'pos' },
+          { label: 'R:R', val: s.rr != null ? s.rr.toFixed(2) + 'R' : '—', cls: (s.rr || 0) >= 2 ? 'pos' : '' },
+          { label: 'WinProb', val: s.winProb != null ? Math.round(s.winProb * 100) + '%' : '—' },
+        ],
+      },
+    ];
+    const btns = stockActions.buttonsHtml({ ticker: s.ticker, name: s.name, price: s.price || 0, sector: s.sector, panel });
     return `<tr data-entry="${s.entry.toFixed(2)}" data-stop="${s.stop.toFixed(2)}" data-risk="${riskPerShare.toFixed(2)}">
-      <td><strong>${esc(s.ticker)}</strong><div class="sub">${esc(s.name)}</div></td>
+      <td><div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(s.ticker)}</strong></a>${btns}</div><div class="sub">${esc(s.name)}</div></td>
       <td>${kindBadge}${s.stage2 ? ' <span class="pill info">Stage 2</span>' : ''}</td>
       <td class="num">${fmtPrice(s.price)}</td>
       <td class="num">${fmtPrice(s.entry)}<div class="sub ${zoneCls}">${zoneTxt}</div></td>
@@ -184,8 +204,21 @@ function renderHtml() {
   const compRows = compounders.length ? compounders.map(c => {
     const chgCls = c.chgFromEntry == null ? '' : (c.chgFromEntry <= 5 ? 'pos' : 'warn');
     const tag = c.inZone ? '<span class="pill pos">ACCUMULATE</span>' : '<span class="pill">HOLD / WAIT</span>';
+    const href = tickertapeUrl(c.ticker, { name: c.name });
+    const panel = [
+      {
+        title: '🏦 Compounder Cohort',
+        metrics: [
+          { label: 'Live', val: fmtPrice(c.live) },
+          { label: 'Cohort Entry', val: fmtPrice(c.entry), sub: c.addedOn || '' },
+          { label: 'vs Entry', val: fmtPct(c.chgFromEntry), cls: chgCls },
+          { label: 'Action', val: c.inZone ? 'ACCUMULATE' : 'HOLD / WAIT', cls: c.inZone ? 'pos' : '' },
+        ],
+      },
+    ];
+    const btns = stockActions.buttonsHtml({ ticker: c.ticker, name: c.name, price: c.live || 0, sector: c.sector, panel });
     return `<tr>
-      <td><strong>${esc(c.ticker)}</strong><div class="sub">${esc(c.name)}</div></td>
+      <td><div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(c.ticker)}</strong></a>${btns}</div><div class="sub">${esc(c.name)}</div></td>
       <td>${esc(c.sector || '—')}</td>
       <td class="num">${fmtPrice(c.live)}</td>
       <td class="num">${fmtPrice(c.entry)}</td>
@@ -194,14 +227,30 @@ function renderHtml() {
     </tr>`;
   }).join('\n') : '<tr><td colspan="6" class="empty">No active compounder cohort members found.</td></tr>';
 
-  const tvRows = valuePicks.length ? valuePicks.map(v => `<tr>
-      <td><strong>${esc(v.ticker)}</strong><div class="sub">${esc(v.name)}</div></td>
+  const tvRows = valuePicks.length ? valuePicks.map(v => {
+    const href = tickertapeUrl(v.ticker, { name: v.name, url: v.url });
+    const panel = [
+      {
+        title: '💎 Trending Value',
+        metrics: [
+          { label: 'Live', val: fmtPrice(v.price) },
+          { label: 'Rank', val: v.rank != null ? '#' + v.rank : '—' },
+          { label: 'ROCE', val: v.roce != null ? v.roce.toFixed(1) + '%' : '—' },
+          { label: 'ROE', val: v.roe != null ? v.roe.toFixed(1) + '%' : '—' },
+          { label: '6M Ret', val: fmtPct(v.ret6M) },
+        ],
+      },
+    ];
+    const btns = stockActions.buttonsHtml({ ticker: v.ticker, name: v.name, price: v.price || 0, sector: v.sector, panel });
+    return `<tr>
+      <td><div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(v.ticker)}</strong></a>${btns}</div><div class="sub">${esc(v.name)}</div></td>
       <td>${esc(v.sector || '—')}</td>
       <td class="num">${fmtPrice(v.price)}</td>
       <td class="num">${v.roce != null ? v.roce.toFixed(1) + '%' : '—'}</td>
       <td class="num">${v.roe != null ? v.roe.toFixed(1) + '%' : '—'}</td>
       <td class="num">${fmtPct(v.ret6M)}</td>
-    </tr>`).join('\n') : '<tr><td colspan="6" class="empty">No Trending Value picks loaded.</td></tr>';
+    </tr>`;
+  }).join('\n') : '<tr><td colspan="6" class="empty">No Trending Value picks loaded.</td></tr>';
 
   const extRows = extBuckets.map(b => {
     const cls = b.medianAlpha > 0 ? 'pos' : (b.medianAlpha < -1 ? 'neg' : '');
@@ -263,7 +312,11 @@ function renderHtml() {
   .scr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .scr-chip { background: #0e1620; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 0.78rem; }
   .empty { text-align: center; color: var(--muted); padding: 18px; }
+  .stk-cell { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stock-link { color: var(--text); text-decoration: none; }
+  .stock-link:hover { color: var(--ac); text-decoration: underline; }
   @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  ${stockActions.css}
 </style>
 </head>
 <body>
@@ -412,6 +465,12 @@ function renderHtml() {
   recalc();
 })();
 </script>
+${stockActions.bannerHtml}
+${stockActions.modalHtml}
+${stockActions.researchModalHtml}
+<script>${stockActions.setupScript}</script>
+<script>${stockActions.js}</script>
+${stockActions.sectorWindScript}
 </body>
 </html>`;
 }
