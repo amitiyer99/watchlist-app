@@ -4,10 +4,13 @@
 // Pulls only from already-generated JSON sidecars in docs/ (zero network calls):
 //   docs/regime.json              — market gate (Bull vs Bear sizing)
 //   docs/live-prices.json         — latest prices + Nifty %
-//   docs/triggers.json            — short-term trigger / armed setups
-//   docs/bestpicks-tickers.json   — calibrated winProb + master score
+//   docs/triggers.json            — short-term trigger / armed setups (incl. Sniper flags)
+//   docs/bestpicks-tickers.json   — calibrated winProb + master score + screener list
 //   docs/compounder-cohort.json   — long-term compounder cohort
 //   docs/trendingvalue-tickers.json — long-term value + quality picks
+//   docs/investors-tickers.json   — marquee investor backing
+//   docs/surveillance.json        — ASM / GSM / F&O ban risk flags
+//   docs/earnings-calendar.json   — upcoming earnings within 7d risk flag
 //   docs/score-lab.json           — live edge & entry-extension proof
 //
 // Output: docs/action-desk.html
@@ -32,12 +35,60 @@ function fmtPct(v, digits = 1) {
   return `${n >= 0 ? '+' : ''}${n.toFixed(digits)}%`;
 }
 
-function pickShortTermSetups(triggersData, bestPicksList, pricesMap) {
-  const bpByTicker = new Map();
-  for (const b of (Array.isArray(bestPicksList) ? bestPicksList : [])) {
-    if (b && b.ticker) bpByTicker.set(b.ticker, b);
+function buildContextMaps() {
+  const bestPicks = loadJson('docs/bestpicks-tickers.json', []);
+  const bpMap = new Map();
+  for (const b of (Array.isArray(bestPicks) ? bestPicks : [])) {
+    if (b && b.ticker) bpMap.set(b.ticker, b);
   }
 
+  const invData = loadJson('docs/investors-tickers.json', {});
+  const invMap = new Map();
+  for (const r of (Array.isArray(invData?.rows) ? invData.rows : [])) {
+    if (r && r.ticker) invMap.set(r.ticker, r);
+  }
+
+  const surv = loadJson('docs/surveillance.json', {});
+  const asm = surv?.asm || {};
+  const gsm = surv?.gsm || {};
+  const fnoBan = new Set(Array.isArray(surv?.fnoBan) ? surv.fnoBan : []);
+
+  const earnData = loadJson('docs/earnings-calendar.json', {});
+  const earnStocks = earnData?.stocks || {};
+
+  function riskFlags(ticker) {
+    const flags = [];
+    if (asm[ticker]) flags.push({ label: 'ASM', title: 'On NSE ASM surveillance list' });
+    if (gsm[ticker]) flags.push({ label: 'GSM', title: 'On NSE GSM surveillance list' });
+    if (fnoBan.has(ticker)) flags.push({ label: 'F&O BAN', title: 'In NSE F&O ban' });
+    const e = earnStocks[ticker];
+    if (e && e.earningsWithin7d) {
+      flags.push({ label: `EARN ${e.nextEarningsDate || '≤7d'}`, title: 'Earnings within 7 days — gap risk' });
+    }
+    return flags;
+  }
+
+  return { bestPicks, bpMap, invMap, riskFlags };
+}
+
+function badgeHtmlFor(ticker, { bpMap, invMap, riskFlags }) {
+  const parts = [];
+  const bp = bpMap.get(ticker);
+  if (bp && bp.master != null) {
+    parts.push(`<span class="pill info" title="Best Picks Master Score">M:${Math.round(bp.master)}</span>`);
+  }
+  const inv = invMap.get(ticker);
+  if (inv && inv.count) {
+    parts.push(`<span class="pill pos" title="Held by ${inv.count} marquee investor(s)">&#x1F3C6; ${inv.count}</span>`);
+  }
+  for (const f of riskFlags(ticker)) {
+    parts.push(`<span class="pill neg" title="${esc(f.title)}">&#x26A0; ${esc(f.label)}</span>`);
+  }
+  return parts.join(' ');
+}
+
+function pickShortTermSetups(triggersData, pricesMap, ctx) {
+  const { bpMap, invMap, riskFlags } = ctx;
   const liveList = (triggersData && Array.isArray(triggersData.triggers)) ? triggersData.triggers : [];
   const armedList = (triggersData && Array.isArray(triggersData.armed)) ? triggersData.armed : [];
 
@@ -58,12 +109,14 @@ function pickShortTermSetups(triggersData, bestPicksList, pricesMap) {
     const target = r.target ?? null;
     if (!livePrice || !pivot || !stop || livePrice <= stop) continue;
 
-    // pctAbovePivot > 0 means price is already above pivot; exclude extended > 2.5%
+    // Hard-block extended entries (> 2.5% above pivot)
     const pctAbovePivot = ((livePrice - pivot) / pivot) * 100;
     if (pctAbovePivot > 2.5) continue;
 
-    const bp = bpByTicker.get(r.ticker) || null;
+    const bp = bpMap.get(r.ticker) || null;
     const rr = r.rr ?? (target && pivot > stop ? +((target - pivot) / (pivot - stop)).toFixed(2) : null);
+    const sniperRank = r.volSurgeConfirmed ? 2 : (r.breakoutValid ? 1 : 0);
+    const screeners = Array.isArray(bp?.screeners) ? bp.screeners : [];
 
     candidates.push({
       ticker: r.ticker,
@@ -72,6 +125,8 @@ function pickShortTermSetups(triggersData, bestPicksList, pricesMap) {
       url: r.url || bp?.url || null,
       kind: r._kind,
       state: r.state || r._kind,
+      sniperRank,
+      sniperLabel: r.volSurgeConfirmed ? 'VOL SURGE' : (r.breakoutValid ? 'VALID BREAKOUT' : null),
       price: livePrice,
       entry: r.entry ?? pivot,
       pivot,
@@ -84,24 +139,31 @@ function pickShortTermSetups(triggersData, bestPicksList, pricesMap) {
       winProb: bp?.winProb ?? null,
       master: bp?.master ?? null,
       conviction: bp?.conviction ?? r.score ?? null,
+      screeners,
+      marquee: invMap.get(r.ticker) || null,
+      risks: riskFlags(r.ticker),
     });
   }
 
   candidates.sort((a, b) => {
+    if (a.sniperRank !== b.sniperRank) return b.sniperRank - a.sniperRank;
     if (a.kind !== b.kind) return a.kind === 'LIVE' ? -1 : 1;
     if (a.stage2 !== b.stage2) return a.stage2 ? -1 : 1;
     const wpA = a.winProb ?? 0;
     const wpB = b.winProb ?? 0;
     if (wpA !== wpB) return wpB - wpA;
-    const rrA = a.rr ?? 0;
-    const rrB = b.rr ?? 0;
-    return rrB - rrA;
+    const mA = a.master ?? 0;
+    const mB = b.master ?? 0;
+    if (mA !== mB) return mB - mA;
+    if (a.screeners.length !== b.screeners.length) return b.screeners.length - a.screeners.length;
+    return (b.rr ?? 0) - (a.rr ?? 0);
   });
 
   return candidates.slice(0, 5);
 }
 
-function pickLongTermCompounders(cohortData, pricesMap) {
+function pickLongTermCompounders(cohortData, pricesMap, ctx) {
+  const { bpMap } = ctx;
   const members = Object.values((cohortData && cohortData.members) || {});
   const out = [];
   for (const m of members) {
@@ -109,6 +171,7 @@ function pickLongTermCompounders(cohortData, pricesMap) {
     const entry = m.entryPrice ?? m.entry ?? null;
     const live = pricesMap[m.ticker]?.p ?? entry;
     const chgFromEntry = (entry && live) ? ((live - entry) / entry) * 100 : null;
+    const bp = bpMap.get(m.ticker);
     out.push({
       ticker: m.ticker,
       name: m.name || m.ticker,
@@ -119,10 +182,12 @@ function pickLongTermCompounders(cohortData, pricesMap) {
       chgFromEntry,
       mbf: m.mbfAtEntry ?? null,
       inZone: chgFromEntry != null && chgFromEntry <= 5,
+      master: bp?.master ?? 0,
     });
   }
   out.sort((a, b) => {
     if (a.inZone !== b.inZone) return a.inZone ? -1 : 1;
+    if (a.master !== b.master) return b.master - a.master;
     return (a.chgFromEntry ?? 999) - (b.chgFromEntry ?? 999);
   });
   return out.slice(0, 8);
@@ -148,19 +213,32 @@ function renderHtml() {
   const regime = loadJson('docs/regime.json', {});
   const livePrices = loadJson('docs/live-prices.json', {});
   const triggers = loadJson('docs/triggers.json', {});
-  const bestPicks = loadJson('docs/bestpicks-tickers.json', []);
   const cohort = loadJson('docs/compounder-cohort.json', {});
   const tvList = loadJson('docs/trendingvalue-tickers.json', []);
   const scoreLab = loadJson('docs/score-lab.json', {});
+  const ctx = buildContextMaps();
 
   const pricesMap = (livePrices && livePrices.prices) || {};
   const isBear = !!regime.isBearMarket;
   const niftyChg = livePrices.niftyChangePct;
   const pricesTs = livePrices.ts ? new Date(livePrices.ts).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) : 'n/a';
 
-  const shortTerm = pickShortTermSetups(triggers, bestPicks, pricesMap);
-  const compounders = pickLongTermCompounders(cohort, pricesMap);
+  const shortTerm = pickShortTermSetups(triggers, pricesMap, ctx);
+  const shortTermSet = new Set(shortTerm.map(s => s.ticker));
+  const compounders = pickLongTermCompounders(cohort, pricesMap, ctx);
   const valuePicks = pickTrendingValue(tvList, pricesMap);
+
+  const armedTickers = new Set([
+    ...((triggers?.triggers || []).map(x => x.ticker)),
+    ...((triggers?.armed || []).map(x => x.ticker)),
+  ]);
+  const topBestPicks = ctx.bestPicks.slice(0, 5).map(b => {
+    const status = shortTermSet.has(b.ticker)
+      ? '<span class="pill pos">IN TOP 5</span>'
+      : (armedTickers.has(b.ticker) ? '<span class="pill warn">ARMED / EXT</span>' : '<span class="pill">NO TRIGGER</span>');
+    const href = tickertapeUrl(b.ticker, { name: b.name, url: b.url });
+    return `<span class="scr-chip"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(b.ticker)}</strong></a> <span class="sub">M:${Math.round(b.master || 0)}</span> ${status}</span>`;
+  }).join(' ');
 
   const extBuckets = Array.isArray(scoreLab.globalExtension) ? scoreLab.globalExtension : [];
   const screeners = scoreLab.screeners || {};
@@ -172,31 +250,39 @@ function renderHtml() {
     const kindBadge = s.kind === 'LIVE'
       ? '<span class="pill pos">LIVE</span>'
       : '<span class="pill">ARMED</span>';
+    const sniperBadge = s.sniperLabel ? ` <span class="pill pos">&#x1F3AF; ${esc(s.sniperLabel)}</span>` : '';
+    const scrList = s.screeners.length ? `<div class="sub">${esc(s.screeners.join(' + '))}</div>` : '';
+    const extraBadges = badgeHtmlFor(s.ticker, ctx);
     const href = tickertapeUrl(s.ticker, { name: s.name, url: s.url });
     const panel = [
       {
         title: '⚡ Short-Term Swing Plan',
         metrics: [
-          { label: 'Status', val: s.kind, cls: s.kind === 'LIVE' ? 'pos' : '' },
+          { label: 'Status', val: s.sniperLabel ? `${s.kind} · ${s.sniperLabel}` : s.kind, cls: s.kind === 'LIVE' ? 'pos' : '' },
           { label: 'Live', val: fmtPrice(s.price) },
           { label: 'Entry / Pivot', val: fmtPrice(s.entry), sub: zoneTxt },
           { label: 'Stop', val: fmtPrice(s.stop), cls: 'neg' },
           { label: 'Target', val: s.target ? fmtPrice(s.target) : '—', cls: 'pos' },
           { label: 'R:R', val: s.rr != null ? s.rr.toFixed(2) + 'R' : '—', cls: (s.rr || 0) >= 2 ? 'pos' : '' },
-          { label: 'WinProb', val: s.winProb != null ? Math.round(s.winProb * 100) + '%' : '—' },
+          { label: 'Master / WinProb', val: `${s.master != null ? Math.round(s.master) : '—'} / ${s.winProb != null ? Math.round(s.winProb * 100) + '%' : '—'}` },
         ],
       },
     ];
     const btns = stockActions.buttonsHtml({ ticker: s.ticker, name: s.name, price: s.price || 0, sector: s.sector, panel });
     return `<tr data-entry="${s.entry.toFixed(2)}" data-stop="${s.stop.toFixed(2)}" data-risk="${riskPerShare.toFixed(2)}">
-      <td><div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(s.ticker)}</strong></a>${btns}</div><div class="sub">${esc(s.name)}</div></td>
-      <td>${kindBadge}${s.stage2 ? ' <span class="pill info">Stage 2</span>' : ''}</td>
+      <td>
+        <div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(s.ticker)}</strong></a>${btns}</div>
+        <div class="sub">${esc(s.name)}</div>
+        ${scrList}
+        ${extraBadges ? `<div style="margin-top:3px">${extraBadges}</div>` : ''}
+      </td>
+      <td>${kindBadge}${sniperBadge}${s.stage2 ? ' <span class="pill info">Stage 2</span>' : ''}</td>
       <td class="num">${fmtPrice(s.price)}</td>
       <td class="num">${fmtPrice(s.entry)}<div class="sub ${zoneCls}">${zoneTxt}</div></td>
       <td class="num neg">${fmtPrice(s.stop)}</td>
       <td class="num pos">${s.target ? fmtPrice(s.target) : '—'}</td>
       <td class="num">${s.rr != null ? s.rr.toFixed(2) + 'R' : '—'}</td>
-      <td class="num">${s.winProb != null ? Math.round(s.winProb * 100) + '%' : '—'}</td>
+      <td class="num">${s.master != null ? Math.round(s.master) : '—'}<div class="sub">${s.winProb != null ? Math.round(s.winProb * 100) + '% wp' : ''}</div></td>
       <td class="num qty-cell"><strong>—</strong><div class="sub val-cell"></div></td>
     </tr>`;
   }).join('\n') : '<tr><td colspan="9" class="empty">No non-extended at/below-pivot setups right now. Cash is a position.</td></tr>';
@@ -204,6 +290,7 @@ function renderHtml() {
   const compRows = compounders.length ? compounders.map(c => {
     const chgCls = c.chgFromEntry == null ? '' : (c.chgFromEntry <= 5 ? 'pos' : 'warn');
     const tag = c.inZone ? '<span class="pill pos">ACCUMULATE</span>' : '<span class="pill">HOLD / WAIT</span>';
+    const extraBadges = badgeHtmlFor(c.ticker, ctx);
     const href = tickertapeUrl(c.ticker, { name: c.name });
     const panel = [
       {
@@ -218,7 +305,11 @@ function renderHtml() {
     ];
     const btns = stockActions.buttonsHtml({ ticker: c.ticker, name: c.name, price: c.live || 0, sector: c.sector, panel });
     return `<tr>
-      <td><div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(c.ticker)}</strong></a>${btns}</div><div class="sub">${esc(c.name)}</div></td>
+      <td>
+        <div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(c.ticker)}</strong></a>${btns}</div>
+        <div class="sub">${esc(c.name)}</div>
+        ${extraBadges ? `<div style="margin-top:3px">${extraBadges}</div>` : ''}
+      </td>
       <td>${esc(c.sector || '—')}</td>
       <td class="num">${fmtPrice(c.live)}</td>
       <td class="num">${fmtPrice(c.entry)}</td>
@@ -228,6 +319,7 @@ function renderHtml() {
   }).join('\n') : '<tr><td colspan="6" class="empty">No active compounder cohort members found.</td></tr>';
 
   const tvRows = valuePicks.length ? valuePicks.map(v => {
+    const extraBadges = badgeHtmlFor(v.ticker, ctx);
     const href = tickertapeUrl(v.ticker, { name: v.name, url: v.url });
     const panel = [
       {
@@ -243,7 +335,11 @@ function renderHtml() {
     ];
     const btns = stockActions.buttonsHtml({ ticker: v.ticker, name: v.name, price: v.price || 0, sector: v.sector, panel });
     return `<tr>
-      <td><div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(v.ticker)}</strong></a>${btns}</div><div class="sub">${esc(v.name)}</div></td>
+      <td>
+        <div class="stk-cell"><a class="stock-link" href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(v.ticker)}</strong></a>${btns}</div>
+        <div class="sub">${esc(v.name)}</div>
+        ${extraBadges ? `<div style="margin-top:3px">${extraBadges}</div>` : ''}
+      </td>
       <td>${esc(v.sector || '—')}</td>
       <td class="num">${fmtPrice(v.price)}</td>
       <td class="num">${v.roce != null ? v.roce.toFixed(1) + '%' : '—'}</td>
@@ -305,6 +401,8 @@ function renderHtml() {
   .sub { font-size: 0.76rem; color: var(--muted); }
   .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; border: 1px solid var(--border); color: var(--muted); }
   .pill.pos { border-color: rgba(34,197,94,.45); color: var(--pos); }
+  .pill.neg { border-color: rgba(239,68,68,.45); color: var(--neg); }
+  .pill.warn { border-color: rgba(234,179,8,.45); color: var(--warn); }
   .pill.info { border-color: rgba(56,189,248,.45); color: var(--info); }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
   .checklist { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 0.88rem; }
@@ -359,9 +457,9 @@ function renderHtml() {
   <section class="card" style="margin-top:18px">
     <h2>
       <span>Short-Term Swing Setups (Top 5 · Non-Extended Only)</span>
-      <span class="sub">Filtered to &le;2.5% above pivot</span>
+      <span class="sub">Ranked: Sniper &rarr; Live &rarr; Stage 2 &rarr; WinProb &rarr; Master &rarr; Screener Overlap</span>
     </h2>
-    <div class="hint">Chasing 5–10%+ extended moves has negative alpha in your ledger. Only at-pivot / below-pivot setups appear here.</div>
+    <div class="hint">Chasing 5–10%+ extended moves has negative alpha. Only at-pivot / below-pivot (&le;2.5%) setups appear here; <strong>ARMED</strong> means wait for pivot break.</div>
     <div class="sizer">
       <label>Swing Capital (&#8377;): <input type="number" id="capInput" value="500000" step="25000" min="10000"></label>
       <label>Risk per Trade (%): <input type="number" id="riskInput" value="1.0" step="0.25" min="0.25" max="5"></label>
@@ -373,11 +471,15 @@ function renderHtml() {
           <tr>
             <th>Stock</th><th>Status</th><th class="num">Live</th><th class="num">Entry / Pivot</th>
             <th class="num">Stop</th><th class="num">Target</th><th class="num">R:R</th>
-            <th class="num">WinProb</th><th class="num">Qty (Pos &#8377;)</th>
+            <th class="num">Master</th><th class="num">Qty (Pos &#8377;)</th>
           </tr>
         </thead>
         <tbody>${shortTermRows}</tbody>
       </table>
+    </div>
+    <div style="margin-top:12px">
+      <div class="label">Top 5 Overall Best Picks (Entry Readiness Check)</div>
+      <div class="scr-chips">${topBestPicks || '<span class="sub">No Best Picks loaded.</span>'}</div>
     </div>
   </section>
 
@@ -385,7 +487,7 @@ function renderHtml() {
   <div class="grid2">
     <section class="card">
       <h2><span>Long-Term Compounders (Core Cohort)</span></h2>
-      <div class="hint">Accumulate in tranches when price is near entry / pullback (&le;+5%).</div>
+      <div class="hint">Sorted by pullback (&le;+5% vs entry) and Best Picks Master Score.</div>
       <div style="overflow-x:auto">
         <table>
           <thead>
