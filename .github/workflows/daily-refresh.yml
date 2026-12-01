@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: master-data-push
@@ -326,3 +327,10 @@ jobs:
       - name: Nothing to do today
         if: steps.check.outputs.pages_done == 'true' && steps.check.outputs.extras_done == 'true' && steps.check.outputs.daily_only_done == 'true' && steps.check.outputs.feeds_done == 'true'
         run: echo "All daily work already completed today — success"
+
+      - name: Re-arm Market Refresh chain if displaced before 16:00 IST
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci-queue-next-refresh.sh

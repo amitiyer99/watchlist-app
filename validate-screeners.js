@@ -12,6 +12,7 @@ const path = require('path');
 const { makeClient, history } = require('./lib/yahoo');   // history() uses chart(); .historical() is deprecated
 const yf = makeClient();
 const EX = require('./lib/exchange'); // exchange-aware Yahoo symbols (NSE .NS / BSE .BO)
+const { saveOutcomes } = require('./lib/outcomes');
 
 const OUTCOMES_PATH = path.join(__dirname, 'screener-outcomes.json');
 const STATS_PATH    = path.join(__dirname, 'docs', 'screener-stats.json');
@@ -285,7 +286,7 @@ async function main() {
   }
 
   data.lastValidatedAt = new Date().toISOString();
-  fs.writeFileSync(OUTCOMES_PATH, JSON.stringify(data, null, 2));
+  saveOutcomes(data);
   writeStats(data);
 }
 
