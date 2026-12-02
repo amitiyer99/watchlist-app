@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-06T09:41:42.051Z",
+  "generatedAt": "2026-12-02T09:25:58.535Z",
   "horizon": "20d",
   "minN": 20,
   "screeners": {
@@ -26,76 +26,76 @@
       "extensionBuckets": []
     },
     "bestpicks": {
-      "episodes": 2048,
-      "rawRows": 13793,
-      "medianAlpha": 0.37,
-      "rankCorr": 0.002,
+      "episodes": 2485,
+      "rawRows": 17056,
+      "medianAlpha": -0.84,
+      "rankCorr": 0.033,
       "verdict": "FLAT",
       "scoreBuckets": [
         {
           "bucket": "D 50-64",
-          "n": 1010,
-          "medianAlpha": 0.51,
-          "beatRate": 53
+          "n": 1250,
+          "medianAlpha": -0.99,
+          "beatRate": 46
         },
         {
           "bucket": "E 65-79",
-          "n": 949,
-          "medianAlpha": 0.07,
-          "beatRate": 50
+          "n": 1133,
+          "medianAlpha": -0.98,
+          "beatRate": 46
         },
         {
           "bucket": "F 80+",
-          "n": 89,
-          "medianAlpha": 2.6,
-          "beatRate": 62
+          "n": 102,
+          "medianAlpha": 1.58,
+          "beatRate": 55
         }
       ],
       "extensionBuckets": [
         {
           "bucket": "1 below pivot",
-          "n": 966,
-          "medianAlpha": 0.2,
-          "beatRate": 51
+          "n": 1132,
+          "medianAlpha": -0.62,
+          "beatRate": 47
         },
         {
           "bucket": "2 at pivot (0-2%)",
-          "n": 1019,
-          "medianAlpha": 0.39,
-          "beatRate": 52
+          "n": 1275,
+          "medianAlpha": -1.05,
+          "beatRate": 45
         }
       ]
     },
     "bestpicks-holdout": {
-      "episodes": 2398,
-      "rawRows": 6802,
-      "medianAlpha": -0.48,
-      "rankCorr": 0.073,
+      "episodes": 3187,
+      "rawRows": 9058,
+      "medianAlpha": -1.86,
+      "rankCorr": 0.048,
       "verdict": "FLAT",
       "scoreBuckets": [
         {
           "bucket": "A <20",
-          "n": 6,
+          "n": 8,
           "medianAlpha": 0.75,
           "beatRate": 50
         },
         {
           "bucket": "B 20-34",
-          "n": 229,
-          "medianAlpha": -1.5,
-          "beatRate": 41
+          "n": 307,
+          "medianAlpha": -2.54,
+          "beatRate": 39
         },
         {
           "bucket": "C 35-49",
-          "n": 1312,
-          "medianAlpha": -0.75,
-          "beatRate": 46
+          "n": 1770,
+          "medianAlpha": -2.3,
+          "beatRate": 38
         },
         {
           "bucket": "D 50-64",
-          "n": 845,
-          "medianAlpha": 0.24,
-          "beatRate": 51
+          "n": 1096,
+          "medianAlpha": -1.2,
+          "beatRate": 44
         },
         {
           "bucket": "E 65-79",
@@ -107,29 +107,29 @@
       "extensionBuckets": []
     },
     "breakout2": {
-      "episodes": 958,
-      "rawRows": 2981,
-      "medianAlpha": -0.51,
-      "rankCorr": 0.08,
+      "episodes": 1052,
+      "rawRows": 3406,
+      "medianAlpha": -0.98,
+      "rankCorr": 0.088,
       "verdict": "FLAT",
       "scoreBuckets": [
         {
           "bucket": "C 35-49",
-          "n": 539,
-          "medianAlpha": -1.09,
-          "beatRate": 45
+          "n": 597,
+          "medianAlpha": -1.72,
+          "beatRate": 43
         },
         {
           "bucket": "D 50-64",
-          "n": 313,
-          "medianAlpha": 0.48,
-          "beatRate": 52
+          "n": 346,
+          "medianAlpha": -0.06,
+          "beatRate": 50
         },
         {
           "bucket": "E 65-79",
-          "n": 83,
-          "medianAlpha": 0.56,
-          "beatRate": 54
+          "n": 86,
+          "medianAlpha": 0.47,
+          "beatRate": 53
         },
         {
           "bucket": "F 80+",
@@ -141,66 +141,66 @@
       "extensionBuckets": [
         {
           "bucket": "2 at pivot (0-2%)",
-          "n": 550,
-          "medianAlpha": -0.27,
-          "beatRate": 50
-        },
-        {
-          "bucket": "3 mild (2-5%)",
-          "n": 309,
-          "medianAlpha": -0.87,
+          "n": 596,
+          "medianAlpha": -0.52,
           "beatRate": 48
         },
         {
+          "bucket": "3 mild (2-5%)",
+          "n": 347,
+          "medianAlpha": -1.28,
+          "beatRate": 45
+        },
+        {
           "bucket": "4 extended (5-10%)",
-          "n": 83,
-          "medianAlpha": -2.52,
-          "beatRate": 41
+          "n": 92,
+          "medianAlpha": -3.6,
+          "beatRate": 39
         },
         {
           "bucket": "5 chased (10%+)",
-          "n": 16,
-          "medianAlpha": -5.25,
-          "beatRate": 38
+          "n": 17,
+          "medianAlpha": -4.88,
+          "beatRate": 41
         }
       ]
     },
     "confluence": {
-      "episodes": 907,
-      "rawRows": 11827,
-      "medianAlpha": 0.01,
-      "rankCorr": -0.087,
-      "verdict": "FLAT",
+      "episodes": 1106,
+      "rawRows": 14907,
+      "medianAlpha": -1.5,
+      "rankCorr": -0.13,
+      "verdict": "INVERTED",
       "scoreBuckets": [
         {
           "bucket": "A <20",
-          "n": 222,
-          "medianAlpha": 1.44,
-          "beatRate": 57
+          "n": 249,
+          "medianAlpha": 0.51,
+          "beatRate": 52
         },
         {
           "bucket": "B 20-34",
-          "n": 433,
-          "medianAlpha": -0.25,
-          "beatRate": 49
+          "n": 508,
+          "medianAlpha": -1.1,
+          "beatRate": 45
         },
         {
           "bucket": "C 35-49",
-          "n": 203,
-          "medianAlpha": -1.63,
-          "beatRate": 44
+          "n": 277,
+          "medianAlpha": -3.55,
+          "beatRate": 36
         },
         {
           "bucket": "D 50-64",
-          "n": 39,
-          "medianAlpha": 2.07,
-          "beatRate": 56
+          "n": 52,
+          "medianAlpha": -0.45,
+          "beatRate": 48
         },
         {
           "bucket": "E 65-79",
-          "n": 8,
-          "medianAlpha": 5.98,
-          "beatRate": 50
+          "n": 18,
+          "medianAlpha": -8.73,
+          "beatRate": 33
         },
         {
           "bucket": "F 80+",
@@ -212,51 +212,51 @@
       "extensionBuckets": []
     },
     "creamy": {
-      "episodes": 97,
-      "rawRows": 1729,
-      "medianAlpha": 1.65,
-      "rankCorr": 0.035,
+      "episodes": 128,
+      "rawRows": 2271,
+      "medianAlpha": -0.74,
+      "rankCorr": 0.094,
       "verdict": "FLAT",
       "scoreBuckets": [
         {
           "bucket": "D 50-64",
-          "n": 16,
-          "medianAlpha": 1.2,
-          "beatRate": 56
+          "n": 20,
+          "medianAlpha": -2.88,
+          "beatRate": 45
         },
         {
           "bucket": "E 65-79",
-          "n": 26,
-          "medianAlpha": -1.52,
-          "beatRate": 46
+          "n": 39,
+          "medianAlpha": -3.29,
+          "beatRate": 38
         },
         {
           "bucket": "F 80+",
-          "n": 55,
-          "medianAlpha": 3.19,
-          "beatRate": 60
+          "n": 69,
+          "medianAlpha": 1.34,
+          "beatRate": 54
         }
       ],
       "extensionBuckets": []
     },
     "debate": {
-      "episodes": 470,
-      "rawRows": 6019,
-      "medianAlpha": -0.15,
-      "rankCorr": 0.022,
+      "episodes": 527,
+      "rawRows": 7102,
+      "medianAlpha": -1.3,
+      "rankCorr": 0.003,
       "verdict": "FLAT",
       "scoreBuckets": [
         {
           "bucket": "B 20-34",
-          "n": 324,
-          "medianAlpha": -0.38,
-          "beatRate": 47
+          "n": 357,
+          "medianAlpha": -1.3,
+          "beatRate": 44
         },
         {
           "bucket": "C 35-49",
-          "n": 37,
-          "medianAlpha": -2.99,
-          "beatRate": 41
+          "n": 42,
+          "medianAlpha": -2.37,
+          "beatRate": 43
         },
         {
           "bucket": "D 50-64",
@@ -266,23 +266,23 @@
         },
         {
           "bucket": "E 65-79",
-          "n": 85,
-          "medianAlpha": 4.63,
-          "beatRate": 64
+          "n": 101,
+          "medianAlpha": 2.12,
+          "beatRate": 53
         },
         {
           "bucket": "F 80+",
-          "n": 15,
-          "medianAlpha": -2.6,
-          "beatRate": 33
+          "n": 18,
+          "medianAlpha": -2.31,
+          "beatRate": 28
         }
       ],
       "extensionBuckets": []
     },
     "sniper": {
-      "episodes": 3,
-      "rawRows": 3,
-      "medianAlpha": -0.15,
+      "episodes": 4,
+      "rawRows": 6,
+      "medianAlpha": 2.19,
       "rankCorr": null,
       "verdict": "INSUFFICIENT",
       "scoreBuckets": [
@@ -297,38 +297,44 @@
           "n": 1,
           "medianAlpha": -0.15,
           "beatRate": 0
+        },
+        {
+          "bucket": "F 80+",
+          "n": 1,
+          "medianAlpha": 4.88,
+          "beatRate": 100
         }
       ],
       "extensionBuckets": [
         {
           "bucket": "2 at pivot (0-2%)",
-          "n": 3,
-          "medianAlpha": -0.15,
-          "beatRate": 33
+          "n": 4,
+          "medianAlpha": 2.19,
+          "beatRate": 50
         }
       ]
     },
     "trendingvalue": {
-      "episodes": 91,
-      "rawRows": 683,
-      "medianAlpha": -1,
-      "rankCorr": 0.181,
+      "episodes": 136,
+      "rawRows": 1108,
+      "medianAlpha": -3.37,
+      "rankCorr": 0.117,
       "verdict": "PREDICTIVE",
       "scoreBuckets": [
         {
           "bucket": "F 80+",
-          "n": 91,
-          "medianAlpha": -1,
-          "beatRate": 42
+          "n": 136,
+          "medianAlpha": -3.37,
+          "beatRate": 34
         }
       ],
       "extensionBuckets": []
     },
     "triggers": {
-      "episodes": 1049,
-      "rawRows": 6111,
-      "medianAlpha": 0.31,
-      "rankCorr": -0.105,
+      "episodes": 1251,
+      "rawRows": 7999,
+      "medianAlpha": -0.52,
+      "rankCorr": -0.14,
       "verdict": "INVERTED",
       "scoreBuckets": [
         {
@@ -339,27 +345,27 @@
         },
         {
           "bucket": "C 35-49",
-          "n": 198,
-          "medianAlpha": 1.17,
-          "beatRate": 54
+          "n": 199,
+          "medianAlpha": 0.94,
+          "beatRate": 53
         },
         {
           "bucket": "D 50-64",
-          "n": 347,
-          "medianAlpha": 1.27,
-          "beatRate": 57
+          "n": 430,
+          "medianAlpha": 0.54,
+          "beatRate": 52
         },
         {
           "bucket": "E 65-79",
-          "n": 380,
-          "medianAlpha": -0.48,
-          "beatRate": 47
+          "n": 480,
+          "medianAlpha": -2.04,
+          "beatRate": 41
         },
         {
           "bucket": "F 80+",
-          "n": 81,
-          "medianAlpha": -3.01,
-          "beatRate": 36
+          "n": 99,
+          "medianAlpha": -3.38,
+          "beatRate": 34
         }
       ],
       "extensionBuckets": [
@@ -371,9 +377,9 @@
         },
         {
           "bucket": "2 at pivot (0-2%)",
-          "n": 936,
-          "medianAlpha": 0.32,
-          "beatRate": 51
+          "n": 1138,
+          "medianAlpha": -0.58,
+          "beatRate": 47
         },
         {
           "bucket": "3 mild (2-5%)",
@@ -399,33 +405,33 @@
   "globalExtension": [
     {
       "bucket": "1 below pivot",
-      "n": 968,
-      "medianAlpha": 0.22,
-      "beatRate": 51
+      "n": 1134,
+      "medianAlpha": -0.59,
+      "beatRate": 47
     },
     {
       "bucket": "2 at pivot (0-2%)",
-      "n": 2508,
-      "medianAlpha": 0.31,
-      "beatRate": 51
+      "n": 3013,
+      "medianAlpha": -0.76,
+      "beatRate": 46
     },
     {
       "bucket": "3 mild (2-5%)",
-      "n": 398,
-      "medianAlpha": -0.26,
-      "beatRate": 49
+      "n": 436,
+      "medianAlpha": -1.15,
+      "beatRate": 46
     },
     {
       "bucket": "4 extended (5-10%)",
-      "n": 103,
-      "medianAlpha": -3.72,
-      "beatRate": 40
+      "n": 112,
+      "medianAlpha": -3.94,
+      "beatRate": 38
     },
     {
       "bucket": "5 chased (10%+)",
-      "n": 18,
-      "medianAlpha": -2.44,
-      "beatRate": 44
+      "n": 19,
+      "medianAlpha": 0,
+      "beatRate": 47
     }
   ]
 }

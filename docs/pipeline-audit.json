@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-11-16T21:22:03.163Z",
+  "generatedAt": "2026-12-02T09:26:17.052Z",
   "counts": {
     "HIGH": 2,
-    "MED": 10,
-    "LOW": 1
+    "MED": 32,
+    "LOW": 2
   },
   "findings": [
     {
       "sev": "HIGH",
       "cls": "C stale artifact",
       "item": "docs/special-prefs.json",
-      "detail": "last committed 2026-09-29 (49 days ago)"
+      "detail": "last committed 2026-09-29 (64 days ago)"
     },
     {
       "sev": "HIGH",
-      "cls": "G broken page JS",
-      "item": "docs/alerts.html (block 2)",
-      "detail": "Unexpected identifier 's'"
+      "cls": "Q interface drift",
+      "item": "generate-multibagger.js:977",
+      "detail": "hardcoded AI model ID — belongs in lib/ai-providers.js, or the next provider deprecation is a multi-file edit again"
     },
     {
       "sev": "MED",
@@ -33,50 +33,188 @@
     {
       "sev": "MED",
       "cls": "B unstaged output",
-      "item": "generate-multibagger.js -> docs/screenerin-tickers.json",
-      "detail": "generator runs but the file is in no CI git-add list; the committed copy freezes while in-run reads look fine"
-    },
-    {
-      "sev": "MED",
-      "cls": "B unstaged output",
       "item": "generate-rocket.js -> docs/my-watchlists.json",
       "detail": "generator runs but the file is in no CI git-add list; the committed copy freezes while in-run reads look fine"
     },
     {
       "sev": "MED",
       "cls": "C stale artifact",
+      "item": "docs/backtest-report.json",
+      "detail": "last committed 2026-11-13 (19 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/cashflow.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/delivery.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/earnings-calendar.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/feature-report.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
       "item": "docs/fii-dii.json",
-      "detail": "last committed 2026-10-23 (25 days ago)"
+      "detail": "last committed 2026-10-23 (40 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/investors-tickers.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/macro.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/screener-stats.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/signal-optimizer-report.json",
+      "detail": "last committed 2026-11-05 (27 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/surveillance.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/trendingvalue-tickers.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
+    },
+    {
+      "sev": "MED",
+      "cls": "C stale artifact",
+      "item": "docs/trendingvalue-universe.json",
+      "detail": "last committed 2026-11-16 (16 days ago)"
     },
     {
       "sev": "MED",
       "cls": "C stale artifact",
       "item": "docs/tv-fields.json",
-      "detail": "last committed 2026-10-22 (26 days ago)"
+      "detail": "last committed 2026-10-22 (41 days ago)"
     },
     {
       "sev": "MED",
       "cls": "D fail-open filter",
-      "item": "generate-confluence.js:471",
+      "item": "backtest-compounders.js:224",
+      "detail": "\"s.score == null || s.score >=…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "generate-confluence.js:482",
       "detail": "\"s.pctFrom200 == null || s.pctFrom200 >=…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
     },
     {
       "sev": "MED",
       "cls": "D fail-open filter",
-      "item": "generate-creamy.js:1208",
+      "item": "generate-creamy.js:1210",
       "detail": "\"s.priceAbove200SMA == null || s.priceAbove200S…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
     },
     {
       "sev": "MED",
       "cls": "D fail-open filter",
-      "item": "generate-special.js:474",
+      "item": "generate-multibagger.js:1209",
+      "detail": "\"s.adv20 == null || s.adv20 >=…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "generate-special.js:350",
       "detail": "\"debtEquity == null || debtEquity <=…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "lib/compounder-screen.js:113",
+      "detail": "\"r.roe == null || r.roe <…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "lib/compounder-screen.js:114",
+      "detail": "\"r.debtEquity == null || r.debtEquity >…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "lib/compounder-screen.js:115",
+      "detail": "\"r.promoterHolding == null || r.promoterHolding…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "lib/compounder-screen.js:116",
+      "detail": "\"r.epsGrowth5Y == null || r.epsGrowth5Y <…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "D fail-open filter",
+      "item": "lib/compounder-screen.js:117",
+      "detail": "\"r.marketCap == null || r.marketCap <…\" in an ACCEPT context — a MISSING value passes the check meant to stop it"
+    },
+    {
+      "sev": "MED",
+      "cls": "F hardcoded .NS",
+      "item": "generate-multibagger.js",
+      "detail": "1 site(s) bypass lib/exchange — BSE-listed names 404 silently"
     },
     {
       "sev": "MED",
       "cls": "L unbacked claim",
       "item": "generate-bestpicks.js",
       "detail": "claims learned weights but the file never references the mechanism that would provide it"
+    },
+    {
+      "sev": "MED",
+      "cls": "Q interface drift",
+      "item": "generate-multibagger.js:159",
+      "detail": "yahoo-finance2 .historical() is deprecated and returns nothing for many symbols — use history() from lib/yahoo.js"
+    },
+    {
+      "sev": "MED",
+      "cls": "Q interface drift",
+      "item": "generate-multibagger.js:977",
+      "detail": "Groq model retired (Aug 2026 / Mar 2025)"
+    },
+    {
+      "sev": "MED",
+      "cls": "Q interface drift",
+      "item": "generate-multibagger.js:977",
+      "detail": "Gemini model shut down"
+    },
+    {
+      "sev": "LOW",
+      "cls": "E deprecated yahoo api",
+      "item": "generate-multibagger.js",
+      "detail": "1 call(s) to historical(); chart() is the endpoint that works for index symbols"
     },
     {
       "sev": "LOW",

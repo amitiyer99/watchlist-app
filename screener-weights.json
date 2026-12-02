@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T21:18:50.355Z",
+  "generatedAt": "2026-12-02T09:25:58.606Z",
   "frozen": false,
   "config": {
     "minSamples": 20,
@@ -18,10 +18,10 @@
   },
   "weights": {
     "confluence": {
-      "*": 0.953,
-      "CONFLUENCE_USS_ELITE": 0.962,
-      "CONFLUENCE_USS_PERFECT": 1.002,
-      "CONFLUENCE_USS_STRONG": 0.974
+      "*": 0.904,
+      "CONFLUENCE_USS_ELITE": 0.884,
+      "CONFLUENCE_USS_PERFECT": 0.975,
+      "CONFLUENCE_USS_STRONG": 0.924
     },
     "apex": {
       "*": 0.989,
@@ -29,24 +29,28 @@
       "APEX_BUY": 1
     },
     "triggers": {
-      "*": 1.023,
-      "ARMED": 1.008,
-      "ARMED_NO_VCP": 0.904,
-      "BREAKOUT_VALID": 1.154,
+      "*": 0.99,
+      "ARMED": 0.957,
+      "ARMED_NO_VCP": 0.897,
+      "BREAKOUT_VALID": 1.157,
       "DMA200_RECLAIM": 1,
-      "LIVE_BREAKOUT": 1.052,
+      "LIVE_BREAKOUT": 1.049,
       "VOL_SURGE": 1.156
     },
     "breakout2": {
-      "*": 0.955,
-      "BREAKOUT_VALID": 0.86,
-      "VOL_SURGE": 0.911
+      "*": 0.933,
+      "BREAKOUT_VALID": 0.849,
+      "VOL_SURGE": 0.895
     },
     "debate": {
-      "*": 0.957,
-      "DEBATE_CONTRARIAN": 0.917,
-      "DEBATE_HOT": 1.285,
-      "DEBATE_MOMENTUM": 1.099
+      "*": 0.912,
+      "DEBATE_CONTRARIAN": 0.864,
+      "DEBATE_HOT": 1.203,
+      "DEBATE_MOMENTUM": 1.067
+    },
+    "creamy": {
+      "*": 1.056,
+      "EPS_MOMENTUM": 1.056
     },
     "bestpicks": {
       "rsRating": 1,
@@ -80,9 +84,9 @@
     },
     "breakout2-factors": {
       "stage": 1,
-      "vcp": 1,
+      "vcp": 1.053,
       "volDryUp": 1,
-      "atrTight": 1.272,
+      "atrTight": 1.283,
       "accum": 1
     },
     "prediction": {
@@ -97,41 +101,41 @@
   },
   "signals": {
     "stopAtrMult": 2,
-    "targetRRMult": 1.483,
-    "basisMedianR": -0.06
+    "targetRRMult": 1.485,
+    "basisMedianR": -0.03
   },
   "provenance": {
     "confluence|*": {
-      "prev": 0.991,
-      "next": 0.953,
-      "edge": -0.9,
-      "n": 300,
+      "prev": 0.953,
+      "next": 0.904,
+      "edge": -1.46,
+      "n": 342,
       "horizon": "20d",
-      "reason": "alpha -0.9% @20d, n=300, conf=0.923"
+      "reason": "alpha -1.46% @20d, n=342, conf=0.932"
     },
     "confluence|CONFLUENCE_USS_ELITE": {
-      "prev": 1.036,
-      "next": 0.962,
-      "edge": -1.58,
-      "n": 162,
+      "prev": 0.962,
+      "next": 0.884,
+      "edge": -2.48,
+      "n": 186,
       "horizon": "20d",
-      "reason": "alpha -1.58% @20d, n=162, conf=0.866"
+      "reason": "alpha -2.48% @20d, n=186, conf=0.882"
     },
     "confluence|CONFLUENCE_USS_PERFECT": {
-      "prev": 1.04,
-      "next": 1.002,
+      "prev": 1.002,
+      "next": 0.975,
       "edge": -0.89,
-      "n": 37,
+      "n": 39,
       "horizon": "20d",
-      "reason": "alpha -0.89% @20d, n=37, conf=0.597"
+      "reason": "alpha -0.89% @20d, n=39, conf=0.609"
     },
     "confluence|CONFLUENCE_USS_STRONG": {
-      "prev": 1.002,
-      "next": 0.974,
-      "edge": -0.6,
-      "n": 300,
+      "prev": 0.974,
+      "next": 0.924,
+      "edge": -1.33,
+      "n": 342,
       "horizon": "20d",
-      "reason": "alpha -0.6% @20d, n=300, conf=0.923"
+      "reason": "alpha -1.33% @20d, n=342, conf=0.932"
     },
     "apex|*": {
       "prev": 0.989,
@@ -158,36 +162,36 @@
       "reason": "insufficient data (n=3 < 20) -> neutral"
     },
     "triggers|*": {
-      "prev": 1.049,
-      "next": 1.023,
-      "edge": -0.25,
-      "n": 276,
+      "prev": 1.023,
+      "next": 0.99,
+      "edge": -0.57,
+      "n": 309,
       "horizon": "20d",
-      "reason": "alpha -0.25% @20d, n=276, conf=0.917"
+      "reason": "alpha -0.57% @20d, n=309, conf=0.925"
     },
     "triggers|ARMED": {
-      "prev": 1.038,
-      "next": 1.008,
-      "edge": -0.45,
-      "n": 144,
+      "prev": 1.008,
+      "next": 0.957,
+      "edge": -1.17,
+      "n": 177,
       "horizon": "20d",
-      "reason": "alpha -0.45% @20d, n=144, conf=0.852"
+      "reason": "alpha -1.17% @20d, n=177, conf=0.876"
     },
     "triggers|ARMED_NO_VCP": {
-      "prev": 0.907,
-      "next": 0.904,
-      "edge": -0.79,
-      "n": 105,
+      "prev": 0.904,
+      "next": 0.897,
+      "edge": -0.87,
+      "n": 126,
       "horizon": "20d",
-      "reason": "alpha -0.79% @20d, n=105, conf=0.808"
+      "reason": "alpha -0.87% @20d, n=126, conf=0.834"
     },
     "triggers|BREAKOUT_VALID": {
       "prev": 1.154,
-      "next": 1.154,
-      "edge": 1.57,
-      "n": 44,
+      "next": 1.157,
+      "edge": 1.7,
+      "n": 45,
       "horizon": "20d",
-      "reason": "alpha +1.57% @20d, n=44, conf=0.638"
+      "reason": "alpha +1.7% @20d, n=45, conf=0.643"
     },
     "triggers|DMA200_RECLAIM": {
       "prev": 1,
@@ -199,11 +203,11 @@
     },
     "triggers|LIVE_BREAKOUT": {
       "prev": 1.052,
-      "next": 1.052,
-      "edge": 0.36,
-      "n": 153,
+      "next": 1.049,
+      "edge": 0.3,
+      "n": 159,
       "horizon": "20d",
-      "reason": "alpha +0.36% @20d, n=153, conf=0.86"
+      "reason": "alpha +0.3% @20d, n=159, conf=0.864"
     },
     "triggers|VOL_SURGE": {
       "prev": 1.156,
@@ -214,60 +218,76 @@
       "reason": "alpha +1.56% @20d, n=48, conf=0.658"
     },
     "breakout2|*": {
-      "prev": 0.97,
-      "next": 0.955,
-      "edge": -0.52,
-      "n": 306,
+      "prev": 0.955,
+      "next": 0.933,
+      "edge": -0.77,
+      "n": 339,
       "horizon": "20d",
-      "reason": "alpha -0.52% @20d, n=306, conf=0.924"
+      "reason": "alpha -0.77% @20d, n=339, conf=0.931"
     },
     "breakout2|BREAKOUT_VALID": {
-      "prev": 0.875,
-      "next": 0.86,
-      "edge": -1.22,
-      "n": 246,
+      "prev": 0.86,
+      "next": 0.849,
+      "edge": -1.23,
+      "n": 273,
       "horizon": "20d",
-      "reason": "alpha -1.22% @20d, n=246, conf=0.908"
+      "reason": "alpha -1.23% @20d, n=273, conf=0.916"
     },
     "breakout2|VOL_SURGE": {
-      "prev": 0.924,
-      "next": 0.911,
-      "edge": -0.79,
-      "n": 303,
+      "prev": 0.911,
+      "next": 0.895,
+      "edge": -0.94,
+      "n": 330,
       "horizon": "20d",
-      "reason": "alpha -0.79% @20d, n=303, conf=0.924"
+      "reason": "alpha -0.94% @20d, n=330, conf=0.93"
     },
     "debate|*": {
-      "prev": 0.98,
-      "next": 0.957,
-      "edge": -0.64,
-      "n": 246,
+      "prev": 0.957,
+      "next": 0.912,
+      "edge": -1.36,
+      "n": 273,
       "horizon": "20d",
-      "reason": "alpha -0.64% @20d, n=246, conf=0.908"
+      "reason": "alpha -1.36% @20d, n=273, conf=0.916"
     },
     "debate|DEBATE_CONTRARIAN": {
-      "prev": 0.939,
-      "next": 0.917,
-      "edge": -0.97,
-      "n": 156,
+      "prev": 0.917,
+      "next": 0.864,
+      "edge": -2.03,
+      "n": 189,
       "horizon": "20d",
-      "reason": "alpha -0.97% @20d, n=156, conf=0.862"
+      "reason": "alpha -2.03% @20d, n=189, conf=0.883"
     },
     "debate|DEBATE_HOT": {
-      "prev": 1.301,
-      "next": 1.285,
-      "edge": 2.33,
-      "n": 81,
+      "prev": 1.285,
+      "next": 1.203,
+      "edge": 0.09,
+      "n": 87,
       "horizon": "20d",
-      "reason": "alpha +2.33% @20d, n=81, conf=0.764"
+      "reason": "alpha +0.09% @20d, n=87, conf=0.777"
     },
     "debate|DEBATE_MOMENTUM": {
       "prev": 1.099,
-      "next": 1.099,
-      "edge": 0.72,
-      "n": 127,
+      "next": 1.067,
+      "edge": -0.05,
+      "n": 132,
       "horizon": "20d",
-      "reason": "alpha +0.72% @20d, n=127, conf=0.836"
+      "reason": "alpha -0.05% @20d, n=132, conf=0.841"
+    },
+    "creamy|*": {
+      "prev": 1,
+      "next": 1.056,
+      "edge": 2.01,
+      "n": 45,
+      "horizon": "60d",
+      "reason": "alpha +2.01% @60d, n=45, conf=0.643"
+    },
+    "creamy|EPS_MOMENTUM": {
+      "prev": 1,
+      "next": 1.056,
+      "edge": 2.01,
+      "n": 45,
+      "horizon": "60d",
+      "reason": "alpha +2.01% @60d, n=45, conf=0.643"
     },
     "bestpicks|rsRating": {
       "prev": 1,
@@ -441,44 +461,187 @@
       "prev": 1,
       "next": 1,
       "verdict": "NEUTRAL",
-      "ic": -0.013,
-      "n": 995,
-      "reason": "NEUTRAL ic=-0.013 n=995 (inside noise band) -> drift to neutral"
+      "ic": -0.016,
+      "n": 1052,
+      "reason": "NEUTRAL ic=-0.016 n=1052 (inside noise band) -> drift to neutral"
     },
     "breakout2-factors|vcp": {
       "prev": 1,
-      "next": 1,
-      "verdict": "NEUTRAL",
-      "ic": 0.061,
-      "n": 995,
-      "reason": "NEUTRAL ic=0.061 n=995 (inside noise band) -> drift to neutral"
+      "next": 1.053,
+      "verdict": "LIVE",
+      "ic": 0.071,
+      "n": 1052,
+      "reason": "LIVE ic=0.071 n=1052 -> promote"
     },
     "breakout2-factors|volDryUp": {
       "prev": 1,
       "next": 1,
-      "verdict": "NONE",
-      "ic": null,
-      "n": 0,
-      "reason": "not measured yet -> neutral prior"
+      "verdict": "NEUTRAL",
+      "ic": -0.002,
+      "n": 391,
+      "reason": "NEUTRAL ic=-0.002 n=391 (inside noise band) -> drift to neutral"
     },
     "breakout2-factors|atrTight": {
-      "prev": 1.258,
-      "next": 1.272,
+      "prev": 1.272,
+      "next": 1.283,
       "verdict": "LIVE",
-      "ic": 0.15,
-      "n": 995,
-      "reason": "LIVE ic=0.15 n=995 -> promote"
+      "ic": 0.154,
+      "n": 1052,
+      "reason": "LIVE ic=0.154 n=1052 -> promote"
     },
     "breakout2-factors|accum": {
       "prev": 1,
       "next": 1,
-      "verdict": "NONE",
-      "ic": null,
-      "n": 0,
-      "reason": "not measured yet -> neutral prior"
+      "verdict": "NEUTRAL",
+      "ic": -0.081,
+      "n": 391,
+      "reason": "NEUTRAL ic=-0.081 n=391 (inside noise band) -> drift to neutral"
     }
   },
   "history": [
+    {
+      "generatedAt": "2026-12-02T09:25:58.606Z",
+      "changes": [
+        {
+          "key": "confluence|*",
+          "prev": 0.953,
+          "next": 0.904,
+          "edge": -1.46,
+          "n": 342,
+          "horizon": "20d"
+        },
+        {
+          "key": "confluence|CONFLUENCE_USS_ELITE",
+          "prev": 0.962,
+          "next": 0.884,
+          "edge": -2.48,
+          "n": 186,
+          "horizon": "20d"
+        },
+        {
+          "key": "confluence|CONFLUENCE_USS_PERFECT",
+          "prev": 1.002,
+          "next": 0.975,
+          "edge": -0.89,
+          "n": 39,
+          "horizon": "20d"
+        },
+        {
+          "key": "confluence|CONFLUENCE_USS_STRONG",
+          "prev": 0.974,
+          "next": 0.924,
+          "edge": -1.33,
+          "n": 342,
+          "horizon": "20d"
+        },
+        {
+          "key": "triggers|*",
+          "prev": 1.023,
+          "next": 0.99,
+          "edge": -0.57,
+          "n": 309,
+          "horizon": "20d"
+        },
+        {
+          "key": "triggers|ARMED",
+          "prev": 1.008,
+          "next": 0.957,
+          "edge": -1.17,
+          "n": 177,
+          "horizon": "20d"
+        },
+        {
+          "key": "triggers|ARMED_NO_VCP",
+          "prev": 0.904,
+          "next": 0.897,
+          "edge": -0.87,
+          "n": 126,
+          "horizon": "20d"
+        },
+        {
+          "key": "breakout2|*",
+          "prev": 0.955,
+          "next": 0.933,
+          "edge": -0.77,
+          "n": 339,
+          "horizon": "20d"
+        },
+        {
+          "key": "breakout2|BREAKOUT_VALID",
+          "prev": 0.86,
+          "next": 0.849,
+          "edge": -1.23,
+          "n": 273,
+          "horizon": "20d"
+        },
+        {
+          "key": "breakout2|VOL_SURGE",
+          "prev": 0.911,
+          "next": 0.895,
+          "edge": -0.94,
+          "n": 330,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|*",
+          "prev": 0.957,
+          "next": 0.912,
+          "edge": -1.36,
+          "n": 273,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|DEBATE_CONTRARIAN",
+          "prev": 0.917,
+          "next": 0.864,
+          "edge": -2.03,
+          "n": 189,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|DEBATE_HOT",
+          "prev": 1.285,
+          "next": 1.203,
+          "edge": 0.09,
+          "n": 87,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|DEBATE_MOMENTUM",
+          "prev": 1.099,
+          "next": 1.067,
+          "edge": -0.05,
+          "n": 132,
+          "horizon": "20d"
+        },
+        {
+          "key": "creamy|*",
+          "prev": 1,
+          "next": 1.056,
+          "edge": 2.01,
+          "n": 45,
+          "horizon": "60d"
+        },
+        {
+          "key": "creamy|EPS_MOMENTUM",
+          "prev": 1,
+          "next": 1.056,
+          "edge": 2.01,
+          "n": 45,
+          "horizon": "60d"
+        },
+        {
+          "key": "breakout2-factors|vcp",
+          "prev": 1,
+          "next": 1.053
+        },
+        {
+          "key": "breakout2-factors|atrTight",
+          "prev": 1.272,
+          "next": 1.283
+        }
+      ]
+    },
     {
       "generatedAt": "2026-11-16T21:18:50.355Z",
       "changes": [
@@ -2392,27 +2555,6 @@
           "next": 1.24,
           "edge": 1.94,
           "n": 72,
-          "horizon": "20d"
-        }
-      ]
-    },
-    {
-      "generatedAt": "2026-09-24T16:05:01.551Z",
-      "changes": [
-        {
-          "key": "confluence|CONFLUENCE_USS_ELITE",
-          "prev": 1.27,
-          "next": 1.252,
-          "edge": 1.94,
-          "n": 72,
-          "horizon": "20d"
-        },
-        {
-          "key": "debate|*",
-          "prev": 1.086,
-          "next": 1.081,
-          "edge": 0.48,
-          "n": 159,
           "horizon": "20d"
         }
       ]
