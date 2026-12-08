@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T20:17:28.290Z",
+  "generatedAt": "2026-12-08T01:14:21.906Z",
   "horizon": "20d",
   "minN": 20,
   "screeners": {
@@ -64,9 +64,9 @@
     },
     "bestpicks": {
       "screener": "bestpicks",
-      "episodes": 2576,
-      "rawRows": 17357,
-      "medianAlpha": -0.97,
+      "episodes": 2611,
+      "rawRows": 17638,
+      "medianAlpha": -1,
       "factors": {
         "extension": {
           "label": "Entry extension above pivot",
@@ -74,29 +74,29 @@
           "buckets": [
             {
               "bucket": "A below pivot",
-              "n": 1144,
-              "medianAlpha": -0.63,
+              "n": 1153,
+              "medianAlpha": -0.72,
               "beatRate": 47,
-              "lift": 0.34
+              "lift": 0.28
             },
             {
               "bucket": "B at pivot",
-              "n": 1350,
-              "medianAlpha": -1.23,
+              "n": 1375,
+              "medianAlpha": -1.29,
               "beatRate": 45,
-              "lift": -0.26
+              "lift": -0.29
             }
           ],
           "corr": {
-            "rho": -0.025,
-            "n": 2494
+            "rho": -0.024,
+            "n": 2528
           },
           "weightId": "extension",
-          "n": 2494,
-          "ic": 0.045,
+          "n": 2528,
+          "ic": 0.044,
           "gate": 0.04,
           "verdict": "LIVE",
-          "reason": "ic 0.045 clears the 0.04 significance gate — factor predicts as intended"
+          "reason": "ic 0.044 clears the 0.04 significance gate — factor predicts as intended"
         },
         "signalType": {
           "label": "Signal type",
@@ -104,24 +104,24 @@
           "buckets": [
             {
               "bucket": "BESTPICK_ELITE",
-              "n": 126,
-              "medianAlpha": 1.19,
-              "beatRate": 54,
-              "lift": 2.16
+              "n": 133,
+              "medianAlpha": 1.01,
+              "beatRate": 53,
+              "lift": 2.01
             },
             {
               "bucket": "BESTPICK_MODERATE",
               "n": 1250,
               "medianAlpha": -0.99,
               "beatRate": 46,
-              "lift": -0.02
+              "lift": 0.01
             },
             {
               "bucket": "BESTPICK_STRONG",
-              "n": 1200,
-              "medianAlpha": -1.15,
-              "beatRate": 45,
-              "lift": -0.17
+              "n": 1228,
+              "medianAlpha": -1.18,
+              "beatRate": 44,
+              "lift": -0.18
             }
           ],
           "corr": null
@@ -135,14 +135,14 @@
               "n": 474,
               "medianAlpha": -4.35,
               "beatRate": 32,
-              "lift": -3.37
+              "lift": -3.35
             },
             {
               "bucket": "BULL",
-              "n": 2102,
-              "medianAlpha": -0.23,
+              "n": 2137,
+              "medianAlpha": -0.3,
               "beatRate": 49,
-              "lift": 0.74
+              "lift": 0.7
             }
           ],
           "corr": null
@@ -151,28 +151,28 @@
       "candidates": [
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 2576,
-          "rhoBase": 0.022,
-          "rhoCand": 0.022,
+          "n": 2611,
+          "rhoBase": 0.018,
+          "rhoCand": 0.018,
           "delta": 0
         }
       ],
       "weightable": {
         "extension": {
           "weightId": "extension",
-          "n": 2494,
-          "ic": 0.045,
+          "n": 2528,
+          "ic": 0.044,
           "gate": 0.04,
           "verdict": "LIVE",
-          "reason": "ic 0.045 clears the 0.04 significance gate — factor predicts as intended"
+          "reason": "ic 0.044 clears the 0.04 significance gate — factor predicts as intended"
         }
       }
     },
     "breakout2": {
       "screener": "breakout2",
-      "episodes": 1080,
-      "rawRows": 3498,
-      "medianAlpha": -1,
+      "episodes": 1095,
+      "rawRows": 3600,
+      "medianAlpha": -0.96,
       "factors": {
         "rsRating": {
           "label": "RS Rating (percentile vs universe)",
@@ -180,50 +180,50 @@
           "buckets": [
             {
               "bucket": "A <50",
-              "n": 115,
-              "medianAlpha": -0.54,
+              "n": 118,
+              "medianAlpha": -0.52,
               "beatRate": 48,
-              "lift": 0.46
+              "lift": 0.44
             },
             {
               "bucket": "B 50-69",
-              "n": 229,
-              "medianAlpha": 0.27,
+              "n": 236,
+              "medianAlpha": 0.3,
               "beatRate": 51,
-              "lift": 1.27
+              "lift": 1.26
             },
             {
               "bucket": "C 70-79",
               "n": 205,
               "medianAlpha": -1.72,
               "beatRate": 43,
-              "lift": -0.72
+              "lift": -0.76
             },
             {
               "bucket": "D 80-89",
-              "n": 242,
-              "medianAlpha": -1.69,
+              "n": 245,
+              "medianAlpha": -1.68,
               "beatRate": 46,
-              "lift": -0.69
+              "lift": -0.72
             },
             {
               "bucket": "E 90-99",
-              "n": 289,
+              "n": 291,
               "medianAlpha": -1.71,
               "beatRate": 44,
-              "lift": -0.71
+              "lift": -0.75
             }
           ],
           "corr": {
-            "rho": -0.068,
-            "n": 1080
+            "rho": -0.067,
+            "n": 1095
           },
           "weightId": "rs",
-          "n": 1080,
-          "ic": -0.067,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": -0.066,
+          "gate": 0.06,
           "verdict": "CONTRADICTED",
-          "reason": "ic -0.067 is significantly NEGATIVE — this factor points the wrong way on live data"
+          "reason": "ic -0.066 is significantly NEGATIVE — this factor points the wrong way on live data"
         },
         "stage2": {
           "label": "Stage-2 template passed (>=5 of 6 checks)",
@@ -231,26 +231,26 @@
           "buckets": [
             {
               "bucket": "A fail",
-              "n": 185,
+              "n": 193,
               "medianAlpha": -1.06,
               "beatRate": 47,
-              "lift": -0.06
+              "lift": -0.1
             },
             {
               "bucket": "B pass",
-              "n": 895,
-              "medianAlpha": -1,
+              "n": 902,
+              "medianAlpha": -0.94,
               "beatRate": 46,
-              "lift": 0
+              "lift": 0.02
             }
           ],
           "corr": null,
           "weightId": "stage",
-          "n": 1080,
-          "ic": -0.013,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": -0.011,
+          "gate": 0.06,
           "verdict": "NEUTRAL",
-          "reason": "ic -0.013 is inside the +-0.061 noise band — no evidence either way, stay neutral"
+          "reason": "ic -0.011 is inside the +-0.06 noise band — no evidence either way, stay neutral"
         },
         "vcpPass": {
           "label": "VCP base structure confirmed",
@@ -258,26 +258,26 @@
           "buckets": [
             {
               "bucket": "A fail",
-              "n": 854,
-              "medianAlpha": -1.19,
+              "n": 869,
+              "medianAlpha": -1.14,
               "beatRate": 45,
-              "lift": -0.19
+              "lift": -0.18
             },
             {
               "bucket": "B pass",
               "n": 226,
               "medianAlpha": 0.73,
               "beatRate": 52,
-              "lift": 1.73
+              "lift": 1.69
             }
           ],
           "corr": null,
           "weightId": "vcp",
-          "n": 1080,
-          "ic": 0.068,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": 0.065,
+          "gate": 0.06,
           "verdict": "LIVE",
-          "reason": "ic 0.068 clears the 0.061 significance gate — factor predicts as intended"
+          "reason": "ic 0.065 clears the 0.06 significance gate — factor predicts as intended"
         },
         "volSurgePct": {
           "label": "Breakout-day volume vs 50-day average",
@@ -285,50 +285,50 @@
           "buckets": [
             {
               "bucket": "A <100%",
-              "n": 197,
-              "medianAlpha": -1.21,
+              "n": 198,
+              "medianAlpha": -1.15,
               "beatRate": 43,
-              "lift": -0.21
+              "lift": -0.19
             },
             {
               "bucket": "B 100-149%",
-              "n": 84,
-              "medianAlpha": -1.9,
-              "beatRate": 42,
-              "lift": -0.9
+              "n": 87,
+              "medianAlpha": -1.5,
+              "beatRate": 43,
+              "lift": -0.54
             },
             {
               "bucket": "C 150-199%",
-              "n": 248,
-              "medianAlpha": -0.34,
+              "n": 253,
+              "medianAlpha": -0.31,
               "beatRate": 49,
-              "lift": 0.66
+              "lift": 0.65
             },
             {
               "bucket": "D 200-299%",
-              "n": 231,
-              "medianAlpha": -0.33,
+              "n": 236,
+              "medianAlpha": -0.41,
               "beatRate": 50,
-              "lift": 0.67
+              "lift": 0.55
             },
             {
               "bucket": "E 300%+",
-              "n": 320,
-              "medianAlpha": -1.74,
+              "n": 321,
+              "medianAlpha": -1.71,
               "beatRate": 44,
-              "lift": -0.74
+              "lift": -0.75
             }
           ],
           "corr": {
-            "rho": 0.035,
-            "n": 1080
+            "rho": 0.031,
+            "n": 1095
           },
           "weightId": "volSurge",
-          "n": 1080,
-          "ic": 0.034,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": 0.031,
+          "gate": 0.06,
           "verdict": "NEUTRAL",
-          "reason": "ic 0.034 is inside the +-0.061 noise band — no evidence either way, stay neutral"
+          "reason": "ic 0.031 is inside the +-0.06 noise band — no evidence either way, stay neutral"
         },
         "volDryUp": {
           "label": "Volume dry-up in the base (5d < 70% of 50d)",
@@ -336,26 +336,26 @@
           "buckets": [
             {
               "bucket": "A no dry-up",
-              "n": 378,
-              "medianAlpha": -4.09,
-              "beatRate": 36,
-              "lift": -3.09
+              "n": 391,
+              "medianAlpha": -3.78,
+              "beatRate": 37,
+              "lift": -2.82
             },
             {
               "bucket": "B dry-up",
-              "n": 41,
+              "n": 43,
               "medianAlpha": -2.53,
               "beatRate": 37,
-              "lift": -1.53
+              "lift": -1.57
             }
           ],
           "corr": null,
           "weightId": "volDryUp",
-          "n": 419,
-          "ic": -0.017,
-          "gate": 0.098,
+          "n": 434,
+          "ic": -0.014,
+          "gate": 0.096,
           "verdict": "NEUTRAL",
-          "reason": "ic -0.017 is inside the +-0.098 noise band — no evidence either way, stay neutral"
+          "reason": "ic -0.014 is inside the +-0.096 noise band — no evidence either way, stay neutral"
         },
         "accum": {
           "label": "Accumulation (RS-line 52w high or U/D vol ≥ 1.2)",
@@ -363,26 +363,26 @@
           "buckets": [
             {
               "bucket": "A none",
-              "n": 41,
-              "medianAlpha": -0.68,
+              "n": 46,
+              "medianAlpha": -0.95,
               "beatRate": 46,
-              "lift": 0.32
+              "lift": 0.01
             },
             {
               "bucket": "B accum",
-              "n": 378,
-              "medianAlpha": -4.41,
-              "beatRate": 35,
-              "lift": -3.41
+              "n": 388,
+              "medianAlpha": -4.17,
+              "beatRate": 36,
+              "lift": -3.21
             }
           ],
           "corr": null,
           "weightId": "accum",
-          "n": 419,
-          "ic": -0.094,
-          "gate": 0.098,
+          "n": 434,
+          "ic": -0.095,
+          "gate": 0.096,
           "verdict": "NEUTRAL",
-          "reason": "ic -0.094 is inside the +-0.098 noise band — no evidence either way, stay neutral"
+          "reason": "ic -0.095 is inside the +-0.096 noise band — no evidence either way, stay neutral"
         },
         "atrPct": {
           "label": "Volatility (ATR14 as % of price)",
@@ -390,43 +390,43 @@
           "buckets": [
             {
               "bucket": "A <2.5%",
-              "n": 199,
-              "medianAlpha": 1.04,
+              "n": 204,
+              "medianAlpha": 0.99,
               "beatRate": 60,
-              "lift": 2.04
+              "lift": 1.96
             },
             {
               "bucket": "B 2.5-4%",
-              "n": 630,
+              "n": 638,
               "medianAlpha": -1.21,
               "beatRate": 45,
-              "lift": -0.21
+              "lift": -0.25
             },
             {
               "bucket": "C 4-6%",
-              "n": 249,
-              "medianAlpha": -4.09,
+              "n": 251,
+              "medianAlpha": -4.07,
               "beatRate": 39,
-              "lift": -3.09
+              "lift": -3.11
             },
             {
               "bucket": "D 6%+",
               "n": 2,
               "medianAlpha": -22.11,
               "beatRate": 0,
-              "lift": -21.11
+              "lift": -21.15
             }
           ],
           "corr": {
-            "rho": -0.156,
-            "n": 1080
+            "rho": -0.154,
+            "n": 1095
           },
           "weightId": "atrTight",
-          "n": 1080,
-          "ic": 0.151,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": 0.149,
+          "gate": 0.06,
           "verdict": "LIVE",
-          "reason": "ic 0.151 clears the 0.061 significance gate — factor predicts as intended"
+          "reason": "ic 0.149 clears the 0.06 significance gate — factor predicts as intended"
         },
         "extension": {
           "label": "Entry extension above pivot",
@@ -434,43 +434,43 @@
           "buckets": [
             {
               "bucket": "B at pivot",
-              "n": 610,
-              "medianAlpha": -0.52,
+              "n": 618,
+              "medianAlpha": -0.44,
               "beatRate": 48,
-              "lift": 0.48
+              "lift": 0.52
             },
             {
               "bucket": "C mild 2-5%",
-              "n": 357,
-              "medianAlpha": -1.33,
+              "n": 364,
+              "medianAlpha": -1.4,
               "beatRate": 45,
-              "lift": -0.33
+              "lift": -0.44
             },
             {
               "bucket": "D extended 5-10%",
               "n": 96,
               "medianAlpha": -2.86,
               "beatRate": 40,
-              "lift": -1.86
+              "lift": -1.9
             },
             {
               "bucket": "E chased 10%+",
               "n": 17,
               "medianAlpha": -4.88,
               "beatRate": 41,
-              "lift": -3.88
+              "lift": -3.92
             }
           ],
           "corr": {
             "rho": -0.057,
-            "n": 1080
+            "n": 1095
           },
           "weightId": "extension",
-          "n": 1080,
+          "n": 1095,
           "ic": 0.075,
-          "gate": 0.061,
+          "gate": 0.06,
           "verdict": "LIVE",
-          "reason": "ic 0.075 clears the 0.061 significance gate — factor predicts as intended"
+          "reason": "ic 0.075 clears the 0.06 significance gate — factor predicts as intended"
         },
         "signalType": {
           "label": "Signal type",
@@ -478,17 +478,17 @@
           "buckets": [
             {
               "bucket": "BREAKOUT_VALID",
-              "n": 412,
-              "medianAlpha": -1.15,
+              "n": 423,
+              "medianAlpha": -1.09,
               "beatRate": 45,
-              "lift": -0.15
+              "lift": -0.13
             },
             {
               "bucket": "VOL_SURGE",
-              "n": 668,
+              "n": 672,
               "medianAlpha": -0.86,
               "beatRate": 47,
-              "lift": 0.14
+              "lift": 0.1
             }
           ],
           "corr": null
@@ -502,13 +502,13 @@
               "n": 233,
               "medianAlpha": -6.37,
               "beatRate": 27,
-              "lift": -5.37
+              "lift": -5.41
             },
             {
               "bucket": "BULL",
-              "n": 847,
-              "medianAlpha": 0.42,
-              "beatRate": 51,
+              "n": 862,
+              "medianAlpha": 0.46,
+              "beatRate": 52,
               "lift": 1.42
             }
           ],
@@ -518,104 +518,104 @@
       "candidates": [
         {
           "name": "score + 15 × (RS-50)/49, clamped 0-15  [reward relative strength]",
-          "n": 1080,
-          "rhoBase": 0.08,
+          "n": 1095,
+          "rhoBase": 0.081,
           "rhoCand": 0.028,
-          "delta": -0.052
+          "delta": -0.053
         },
         {
           "name": "score + 10 when breakout volume >= 200% of average  [reward the thrust]",
-          "n": 1080,
-          "rhoBase": 0.08,
-          "rhoCand": 0.094,
-          "delta": 0.014
+          "n": 1095,
+          "rhoBase": 0.081,
+          "rhoCand": 0.09,
+          "delta": 0.009
         },
         {
           "name": "score + both of the above",
-          "n": 1080,
-          "rhoBase": 0.08,
-          "rhoCand": 0.049,
-          "delta": -0.031
+          "n": 1095,
+          "rhoBase": 0.081,
+          "rhoCand": 0.046,
+          "delta": -0.035
         },
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 1080,
-          "rhoBase": 0.08,
-          "rhoCand": 0.085,
+          "n": 1095,
+          "rhoBase": 0.081,
+          "rhoCand": 0.086,
           "delta": 0.005
         }
       ],
       "weightable": {
         "rs": {
           "weightId": "rs",
-          "n": 1080,
-          "ic": -0.067,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": -0.066,
+          "gate": 0.06,
           "verdict": "CONTRADICTED",
-          "reason": "ic -0.067 is significantly NEGATIVE — this factor points the wrong way on live data"
+          "reason": "ic -0.066 is significantly NEGATIVE — this factor points the wrong way on live data"
         },
         "stage": {
           "weightId": "stage",
-          "n": 1080,
-          "ic": -0.013,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": -0.011,
+          "gate": 0.06,
           "verdict": "NEUTRAL",
-          "reason": "ic -0.013 is inside the +-0.061 noise band — no evidence either way, stay neutral"
+          "reason": "ic -0.011 is inside the +-0.06 noise band — no evidence either way, stay neutral"
         },
         "vcp": {
           "weightId": "vcp",
-          "n": 1080,
-          "ic": 0.068,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": 0.065,
+          "gate": 0.06,
           "verdict": "LIVE",
-          "reason": "ic 0.068 clears the 0.061 significance gate — factor predicts as intended"
+          "reason": "ic 0.065 clears the 0.06 significance gate — factor predicts as intended"
         },
         "volSurge": {
           "weightId": "volSurge",
-          "n": 1080,
-          "ic": 0.034,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": 0.031,
+          "gate": 0.06,
           "verdict": "NEUTRAL",
-          "reason": "ic 0.034 is inside the +-0.061 noise band — no evidence either way, stay neutral"
+          "reason": "ic 0.031 is inside the +-0.06 noise band — no evidence either way, stay neutral"
         },
         "volDryUp": {
           "weightId": "volDryUp",
-          "n": 419,
-          "ic": -0.017,
-          "gate": 0.098,
+          "n": 434,
+          "ic": -0.014,
+          "gate": 0.096,
           "verdict": "NEUTRAL",
-          "reason": "ic -0.017 is inside the +-0.098 noise band — no evidence either way, stay neutral"
+          "reason": "ic -0.014 is inside the +-0.096 noise band — no evidence either way, stay neutral"
         },
         "accum": {
           "weightId": "accum",
-          "n": 419,
-          "ic": -0.094,
-          "gate": 0.098,
+          "n": 434,
+          "ic": -0.095,
+          "gate": 0.096,
           "verdict": "NEUTRAL",
-          "reason": "ic -0.094 is inside the +-0.098 noise band — no evidence either way, stay neutral"
+          "reason": "ic -0.095 is inside the +-0.096 noise band — no evidence either way, stay neutral"
         },
         "atrTight": {
           "weightId": "atrTight",
-          "n": 1080,
-          "ic": 0.151,
-          "gate": 0.061,
+          "n": 1095,
+          "ic": 0.149,
+          "gate": 0.06,
           "verdict": "LIVE",
-          "reason": "ic 0.151 clears the 0.061 significance gate — factor predicts as intended"
+          "reason": "ic 0.149 clears the 0.06 significance gate — factor predicts as intended"
         },
         "extension": {
           "weightId": "extension",
-          "n": 1080,
+          "n": 1095,
           "ic": 0.075,
-          "gate": 0.061,
+          "gate": 0.06,
           "verdict": "LIVE",
-          "reason": "ic 0.075 clears the 0.061 significance gate — factor predicts as intended"
+          "reason": "ic 0.075 clears the 0.06 significance gate — factor predicts as intended"
         }
       }
     },
     "confluence": {
       "screener": "confluence",
-      "episodes": 1122,
-      "rawRows": 15120,
+      "episodes": 1131,
+      "rawRows": 15238,
       "medianAlpha": -1.53,
       "factors": {
         "signalType": {
@@ -624,7 +624,7 @@
           "buckets": [
             {
               "bucket": "CONFLUENCE_USS_ELITE",
-              "n": 188,
+              "n": 192,
               "medianAlpha": -2.56,
               "beatRate": 41,
               "lift": -1.03
@@ -638,10 +638,10 @@
             },
             {
               "bucket": "CONFLUENCE_USS_STRONG",
-              "n": 895,
-              "medianAlpha": -1.45,
+              "n": 900,
+              "medianAlpha": -1.46,
               "beatRate": 44,
-              "lift": 0.08
+              "lift": 0.07
             }
           ],
           "corr": null
@@ -659,10 +659,10 @@
             },
             {
               "bucket": "BULL",
-              "n": 800,
+              "n": 809,
               "medianAlpha": -0.08,
               "beatRate": 49,
-              "lift": 1.46
+              "lift": 1.45
             }
           ],
           "corr": null
@@ -671,18 +671,18 @@
       "candidates": [
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 1122,
-          "rhoBase": -0.131,
-          "rhoCand": -0.131,
+          "n": 1131,
+          "rhoBase": -0.133,
+          "rhoCand": -0.133,
           "delta": 0
         }
       ]
     },
     "creamy": {
       "screener": "creamy",
-      "episodes": 128,
-      "rawRows": 2312,
-      "medianAlpha": -0.74,
+      "episodes": 129,
+      "rawRows": 2356,
+      "medianAlpha": -0.59,
       "factors": {
         "signalType": {
           "label": "Signal type",
@@ -690,8 +690,8 @@
           "buckets": [
             {
               "bucket": "EPS_MOMENTUM",
-              "n": 128,
-              "medianAlpha": -0.74,
+              "n": 129,
+              "medianAlpha": -0.59,
               "beatRate": 48,
               "lift": 0
             }
@@ -702,17 +702,17 @@
       "candidates": [
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 128,
-          "rhoBase": 0.094,
-          "rhoCand": 0.094,
+          "n": 129,
+          "rhoBase": 0.085,
+          "rhoCand": 0.085,
           "delta": 0
         }
       ]
     },
     "debate": {
       "screener": "debate",
-      "episodes": 536,
-      "rawRows": 7190,
+      "episodes": 541,
+      "rawRows": 7277,
       "medianAlpha": -1.34,
       "factors": {
         "signalType": {
@@ -721,17 +721,17 @@
           "buckets": [
             {
               "bucket": "DEBATE_CONTRARIAN",
-              "n": 320,
+              "n": 324,
               "medianAlpha": -1.79,
               "beatRate": 41,
               "lift": -0.45
             },
             {
               "bucket": "DEBATE_HOT",
-              "n": 84,
-              "medianAlpha": -1.03,
+              "n": 85,
+              "medianAlpha": -0.04,
               "beatRate": 49,
-              "lift": 0.31
+              "lift": 1.3
             },
             {
               "bucket": "DEBATE_MOMENTUM",
@@ -756,10 +756,10 @@
             },
             {
               "bucket": "BULL",
-              "n": 442,
-              "medianAlpha": -0.8,
+              "n": 447,
+              "medianAlpha": -0.7,
               "beatRate": 46,
-              "lift": 0.54
+              "lift": 0.64
             }
           ],
           "corr": null
@@ -768,9 +768,9 @@
       "candidates": [
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 536,
-          "rhoBase": 0.004,
-          "rhoCand": 0.004,
+          "n": 541,
+          "rhoBase": 0.008,
+          "rhoCand": 0.008,
           "delta": 0
         }
       ]
@@ -857,9 +857,9 @@
     },
     "trendingvalue": {
       "screener": "trendingvalue",
-      "episodes": 143,
-      "rawRows": 1158,
-      "medianAlpha": -3.39,
+      "episodes": 146,
+      "rawRows": 1183,
+      "medianAlpha": -3.37,
       "factors": {
         "signalType": {
           "label": "Signal type",
@@ -867,8 +867,8 @@
           "buckets": [
             {
               "bucket": "TV_PICK",
-              "n": 143,
-              "medianAlpha": -3.39,
+              "n": 146,
+              "medianAlpha": -3.37,
               "beatRate": 34,
               "lift": 0
             }
@@ -884,14 +884,14 @@
               "n": 68,
               "medianAlpha": -5.04,
               "beatRate": 22,
-              "lift": -1.65
+              "lift": -1.67
             },
             {
               "bucket": "BULL",
-              "n": 75,
-              "medianAlpha": -1.49,
+              "n": 78,
+              "medianAlpha": -1.85,
               "beatRate": 44,
-              "lift": 1.9
+              "lift": 1.52
             }
           ],
           "corr": null
@@ -900,17 +900,17 @@
       "candidates": [
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 143,
-          "rhoBase": 0.124,
-          "rhoCand": 0.124,
+          "n": 146,
+          "rhoBase": 0.125,
+          "rhoCand": 0.125,
           "delta": 0
         }
       ]
     },
     "triggers": {
       "screener": "triggers",
-      "episodes": 1280,
-      "rawRows": 8151,
+      "episodes": 1292,
+      "rawRows": 8258,
       "medianAlpha": -0.59,
       "factors": {
         "rsRating": {
@@ -943,14 +943,14 @@
               "n": 75,
               "medianAlpha": 2.28,
               "beatRate": 57,
-              "lift": 2.87
+              "lift": 2.88
             },
             {
               "bucket": "E 90-99",
               "n": 87,
               "medianAlpha": 2.56,
               "beatRate": 61,
-              "lift": 3.15
+              "lift": 3.16
             }
           ],
           "corr": {
@@ -970,15 +970,15 @@
           "buckets": [
             {
               "bucket": "B pass",
-              "n": 917,
-              "medianAlpha": -1.06,
+              "n": 929,
+              "medianAlpha": -1.09,
               "beatRate": 44,
-              "lift": -0.47
+              "lift": -0.5
             }
           ],
           "corr": null,
           "weightId": "stage",
-          "n": 917,
+          "n": 929,
           "ic": null,
           "verdict": "INSUFFICIENT",
           "reason": "no correlation computable"
@@ -989,10 +989,10 @@
           "buckets": [
             {
               "bucket": "A fail",
-              "n": 856,
-              "medianAlpha": -1.22,
+              "n": 868,
+              "medianAlpha": -1.23,
               "beatRate": 44,
-              "lift": -0.63
+              "lift": -0.64
             },
             {
               "bucket": "B pass",
@@ -1004,7 +1004,7 @@
           ],
           "corr": null,
           "weightId": "vcp",
-          "n": 917,
+          "n": 929,
           "ic": 0.078,
           "gate": 0.066,
           "verdict": "LIVE",
@@ -1019,14 +1019,14 @@
               "n": 2,
               "medianAlpha": 6,
               "beatRate": 100,
-              "lift": 6.59
+              "lift": 6.6
             },
             {
               "bucket": "B at pivot",
-              "n": 1167,
-              "medianAlpha": -0.66,
+              "n": 1179,
+              "medianAlpha": -0.69,
               "beatRate": 46,
-              "lift": -0.07
+              "lift": -0.09
             },
             {
               "bucket": "C mild 2-5%",
@@ -1047,15 +1047,15 @@
               "n": 2,
               "medianAlpha": 11.85,
               "beatRate": 100,
-              "lift": 12.44
+              "lift": 12.45
             }
           ],
           "corr": {
             "rho": 0.088,
-            "n": 1280
+            "n": 1292
           },
           "weightId": "extension",
-          "n": 1280,
+          "n": 1292,
           "ic": -0.012,
           "gate": 0.056,
           "verdict": "NEUTRAL",
@@ -1067,31 +1067,31 @@
           "buckets": [
             {
               "bucket": "ARMED",
-              "n": 760,
+              "n": 768,
               "medianAlpha": -1.11,
               "beatRate": 45,
-              "lift": -0.52
+              "lift": -0.51
             },
             {
               "bucket": "ARMED_NO_VCP",
-              "n": 157,
-              "medianAlpha": -1.03,
+              "n": 161,
+              "medianAlpha": -1.09,
               "beatRate": 42,
-              "lift": -0.44
+              "lift": -0.5
             },
             {
               "bucket": "BREAKOUT_VALID",
               "n": 44,
               "medianAlpha": 1.9,
               "beatRate": 55,
-              "lift": 2.49
+              "lift": 2.5
             },
             {
               "bucket": "DMA200_RECLAIM",
               "n": 1,
               "medianAlpha": -15.27,
               "beatRate": 0,
-              "lift": -14.68
+              "lift": -14.67
             },
             {
               "bucket": "LIVE_BREAKOUT",
@@ -1105,7 +1105,7 @@
               "n": 46,
               "medianAlpha": 1.96,
               "beatRate": 59,
-              "lift": 2.54
+              "lift": 2.55
             }
           ],
           "corr": null
@@ -1119,14 +1119,14 @@
               "n": 309,
               "medianAlpha": -3.27,
               "beatRate": 35,
-              "lift": -2.68
+              "lift": -2.67
             },
             {
               "bucket": "BULL",
-              "n": 971,
-              "medianAlpha": 0.13,
+              "n": 983,
+              "medianAlpha": 0.07,
               "beatRate": 50,
-              "lift": 0.72
+              "lift": 0.67
             }
           ],
           "corr": null
@@ -1135,17 +1135,17 @@
       "candidates": [
         {
           "name": "score + 15 × (RS-50)/49, clamped 0-15  [reward relative strength]",
-          "n": 1280,
-          "rhoBase": -0.141,
-          "rhoCand": -0.183,
-          "delta": -0.042
+          "n": 1292,
+          "rhoBase": -0.143,
+          "rhoCand": -0.181,
+          "delta": -0.038
         },
         {
           "name": "score - 8 when entry is already 10%+ above pivot  [dock chasing]",
-          "n": 1280,
-          "rhoBase": -0.141,
-          "rhoCand": -0.142,
-          "delta": -0.001
+          "n": 1292,
+          "rhoBase": -0.143,
+          "rhoCand": -0.143,
+          "delta": 0
         }
       ],
       "weightable": {
@@ -1159,14 +1159,14 @@
         },
         "stage": {
           "weightId": "stage",
-          "n": 917,
+          "n": 929,
           "ic": null,
           "verdict": "INSUFFICIENT",
           "reason": "no correlation computable"
         },
         "vcp": {
           "weightId": "vcp",
-          "n": 917,
+          "n": 929,
           "ic": 0.078,
           "gate": 0.066,
           "verdict": "LIVE",
@@ -1174,7 +1174,7 @@
         },
         "extension": {
           "weightId": "extension",
-          "n": 1280,
+          "n": 1292,
           "ic": -0.012,
           "gate": 0.056,
           "verdict": "NEUTRAL",

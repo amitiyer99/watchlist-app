@@ -1,234 +1,271 @@
 {
-  "generatedAt": "2026-11-30T05:46:55.688Z",
-  "caveat": "Current MBF includes 1Y momentum, so 1Y bucket gaps are partly circular. Prefer 2Y/3Y.",
+  "generatedAt": "2026-12-08T01:14:41.451Z",
+  "caveat": "Lookback buckets still use today's MBF (1Y is circular). Prefer 2Y/3Y and the walkForward block (momentum frozen at T).",
   "nifty": {
-    "252": -0.7914786740822355,
-    "504": 8.21908084557117,
-    "756": 35.086559882665
+    "252": -0.7181835865611941,
+    "504": 9.271001086910303,
+    "756": 32.17219322974258
+  },
+  "walkForward": {
+    "method": "momentum and quality rank as-of T, 252d hold; universe is today's sidecar",
+    "freezes": [
+      {
+        "asOf": "2025-11-25",
+        "nUniverse": 61,
+        "nTop": 15,
+        "niftyFwd1y": -0.7,
+        "topMomMedFwd1y": 25.2,
+        "topMomAlpha": 26,
+        "topQualityMedFwd1y": 16.5,
+        "topQualityAlpha": 17.2
+      },
+      {
+        "asOf": "2025-05-26",
+        "nUniverse": 59,
+        "nTop": 15,
+        "niftyFwd1y": -6.4,
+        "topMomMedFwd1y": -9.8,
+        "topMomAlpha": -3.4,
+        "topQualityMedFwd1y": 38.3,
+        "topQualityAlpha": 44.7
+      },
+      {
+        "asOf": "2024-11-19",
+        "nUniverse": 57,
+        "nTop": 14,
+        "niftyFwd1y": 10.1,
+        "topMomMedFwd1y": 5.5,
+        "topMomAlpha": -4.6,
+        "topQualityMedFwd1y": 6.1,
+        "topQualityAlpha": -3.9
+      }
+    ]
   },
   "summaries": [
     {
       "label": "all 40+",
-      "n": 200,
+      "n": 80,
       "1y": {
-        "n": 164,
-        "medianRet": 31.6,
-        "meanRet": 39.4,
-        "hitRate": 81.1,
-        "medianAlpha": 32.4,
-        "nifty": -0.8
+        "n": 66,
+        "medianRet": 22.8,
+        "meanRet": 27.5,
+        "hitRate": 66.7,
+        "medianAlpha": 23.5,
+        "nifty": -0.7
       },
       "2y": {
-        "n": 153,
-        "medianRet": 29.5,
-        "meanRet": 52.8,
-        "hitRate": 73.9,
-        "medianAlpha": 21.3,
-        "nifty": 8.2,
-        "medianCagr": 13.8
+        "n": 59,
+        "medianRet": 21.7,
+        "meanRet": 40.5,
+        "hitRate": 59.3,
+        "medianAlpha": 12.5,
+        "nifty": 9.3,
+        "medianCagr": 10.3
       },
       "3y": {
-        "n": 138,
-        "medianRet": 78.6,
-        "meanRet": 115.9,
-        "hitRate": 83.3,
-        "medianAlpha": 43.6,
-        "nifty": 35.1,
-        "medianCagr": 21.3
+        "n": 55,
+        "medianRet": 54.2,
+        "meanRet": 101.2,
+        "hitRate": 80,
+        "medianAlpha": 22,
+        "nifty": 32.2,
+        "medianCagr": 15.5
       }
     },
     {
       "label": "75+",
-      "n": 7,
+      "n": 12,
       "1y": {
-        "n": 5,
-        "medianRet": 61.5,
-        "meanRet": 67.3,
-        "hitRate": 100,
-        "medianAlpha": 62.3,
-        "nifty": -0.8
+        "n": 11,
+        "medianRet": 45.5,
+        "meanRet": 44.6,
+        "hitRate": 90.9,
+        "medianAlpha": 46.2,
+        "nifty": -0.7
       },
       "2y": {
-        "n": 5,
-        "medianRet": 19.3,
-        "meanRet": 26.1,
-        "hitRate": 60,
-        "medianAlpha": 11.1,
-        "nifty": 8.2,
-        "medianCagr": 9.2
+        "n": 11,
+        "medianRet": 25.4,
+        "meanRet": 53.1,
+        "hitRate": 72.7,
+        "medianAlpha": 16.1,
+        "nifty": 9.3,
+        "medianCagr": 12
       },
       "3y": {
-        "n": 3,
-        "medianRet": 34.6,
-        "meanRet": 32.6,
-        "hitRate": 66.7,
-        "medianAlpha": -0.5,
-        "nifty": 35.1,
-        "medianCagr": 10.4
+        "n": 10,
+        "medianRet": 69.7,
+        "meanRet": 128.3,
+        "hitRate": 90,
+        "medianAlpha": 37.5,
+        "nifty": 32.2,
+        "medianCagr": 19.3
       }
     },
     {
       "label": "65-74",
-      "n": 32,
+      "n": 39,
       "1y": {
-        "n": 26,
-        "medianRet": 39.3,
-        "meanRet": 54.7,
-        "hitRate": 88.5,
-        "medianAlpha": 40.1,
-        "nifty": -0.8
+        "n": 30,
+        "medianRet": 24.2,
+        "meanRet": 23.8,
+        "hitRate": 63.3,
+        "medianAlpha": 24.9,
+        "nifty": -0.7
       },
       "2y": {
-        "n": 25,
-        "medianRet": 32,
-        "meanRet": 64.5,
-        "hitRate": 84,
-        "medianAlpha": 23.8,
-        "nifty": 8.2,
-        "medianCagr": 14.9
+        "n": 26,
+        "medianRet": 21.8,
+        "meanRet": 41.9,
+        "hitRate": 61.5,
+        "medianAlpha": 12.6,
+        "nifty": 9.3,
+        "medianCagr": 10.4
       },
       "3y": {
         "n": 24,
-        "medianRet": 102.1,
-        "meanRet": 140.3,
-        "hitRate": 95.8,
-        "medianAlpha": 67,
-        "nifty": 35.1,
-        "medianCagr": 26.4
+        "medianRet": 75.7,
+        "meanRet": 109.6,
+        "hitRate": 83.3,
+        "medianAlpha": 43.6,
+        "nifty": 32.2,
+        "medianCagr": 20.7
       }
     },
     {
       "label": "55-64",
-      "n": 76,
+      "n": 29,
       "1y": {
-        "n": 60,
-        "medianRet": 48.9,
-        "meanRet": 53.4,
-        "hitRate": 88.3,
-        "medianAlpha": 49.7,
-        "nifty": -0.8
+        "n": 25,
+        "medianRet": 10.9,
+        "meanRet": 24.5,
+        "hitRate": 60,
+        "medianAlpha": 11.6,
+        "nifty": -0.7
       },
       "2y": {
-        "n": 53,
-        "medianRet": 54.9,
-        "meanRet": 84.1,
-        "hitRate": 86.8,
-        "medianAlpha": 46.6,
-        "nifty": 8.2,
-        "medianCagr": 24.4
+        "n": 22,
+        "medianRet": 5,
+        "meanRet": 32.5,
+        "hitRate": 50,
+        "medianAlpha": -4.2,
+        "nifty": 9.3,
+        "medianCagr": 2.5
       },
       "3y": {
-        "n": 50,
-        "medianRet": 111,
-        "meanRet": 142.5,
-        "hitRate": 88,
-        "medianAlpha": 75.9,
-        "nifty": 35.1,
-        "medianCagr": 28.2
-      }
-    },
-    {
-      "label": "40-54",
-      "n": 85,
-      "1y": {
-        "n": 73,
-        "medianRet": 12.6,
-        "meanRet": 20.6,
-        "hitRate": 71.2,
-        "medianAlpha": 13.4,
-        "nifty": -0.8
-      },
-      "2y": {
-        "n": 70,
-        "medianRet": 16.5,
-        "meanRet": 26.8,
-        "hitRate": 61.4,
-        "medianAlpha": 8.3,
-        "nifty": 8.2,
-        "medianCagr": 8
-      },
-      "3y": {
-        "n": 61,
-        "medianRet": 68.4,
-        "meanRet": 88.6,
-        "hitRate": 75.4,
-        "medianAlpha": 33.3,
-        "nifty": 35.1,
-        "medianCagr": 19
+        "n": 21,
+        "medianRet": 32.6,
+        "meanRet": 78.6,
+        "hitRate": 71.4,
+        "medianAlpha": 0.4,
+        "nifty": 32.2,
+        "medianCagr": 9.9
       }
     },
     {
       "label": "Compounding Machine",
-      "n": 31,
+      "n": 27,
       "1y": {
-        "n": 24,
-        "medianRet": 16,
-        "meanRet": 26.3,
-        "hitRate": 62.5,
-        "medianAlpha": 16.8,
-        "nifty": -0.8
+        "n": 20,
+        "medianRet": 10.8,
+        "meanRet": 12.6,
+        "hitRate": 55,
+        "medianAlpha": 11.5,
+        "nifty": -0.7
       },
       "2y": {
-        "n": 22,
-        "medianRet": 2.7,
-        "meanRet": 21,
-        "hitRate": 54.5,
-        "medianAlpha": -5.6,
-        "nifty": 8.2,
-        "medianCagr": 1.3
+        "n": 18,
+        "medianRet": -14.1,
+        "meanRet": 23.7,
+        "hitRate": 38.9,
+        "medianAlpha": -23.3,
+        "nifty": 9.3,
+        "medianCagr": -7.3
       },
       "3y": {
-        "n": 21,
-        "medianRet": 77.4,
-        "meanRet": 112.8,
-        "hitRate": 90.5,
-        "medianAlpha": 42.4,
-        "nifty": 35.1,
-        "medianCagr": 21.1
+        "n": 18,
+        "medianRet": 76.4,
+        "meanRet": 124.4,
+        "hitRate": 83.3,
+        "medianAlpha": 44.2,
+        "nifty": 32.2,
+        "medianCagr": 20.8
       }
     },
     {
       "label": "not Compounding Machine",
-      "n": 169,
+      "n": 53,
       "1y": {
-        "n": 140,
-        "medianRet": 32.3,
-        "meanRet": 41.7,
-        "hitRate": 84.3,
-        "medianAlpha": 33.1,
-        "nifty": -0.8
+        "n": 46,
+        "medianRet": 28.7,
+        "meanRet": 34,
+        "hitRate": 71.7,
+        "medianAlpha": 29.5,
+        "nifty": -0.7
       },
       "2y": {
-        "n": 131,
-        "medianRet": 32,
-        "meanRet": 58.1,
-        "hitRate": 77.1,
-        "medianAlpha": 23.8,
-        "nifty": 8.2,
-        "medianCagr": 14.9
+        "n": 41,
+        "medianRet": 25.4,
+        "meanRet": 47.8,
+        "hitRate": 68.3,
+        "medianAlpha": 16.1,
+        "nifty": 9.3,
+        "medianCagr": 12
       },
       "3y": {
-        "n": 117,
-        "medianRet": 79.8,
-        "meanRet": 116.5,
-        "hitRate": 82.1,
-        "medianAlpha": 44.7,
-        "nifty": 35.1,
-        "medianCagr": 21.6
+        "n": 37,
+        "medianRet": 52.2,
+        "meanRet": 89.8,
+        "hitRate": 78.4,
+        "medianAlpha": 20,
+        "nifty": 32.2,
+        "medianCagr": 15
       }
     }
   ],
   "sample": [
     {
+      "ticker": "VIKRAMTH",
+      "score": 84,
+      "bucket": "75+",
+      "r1y": 78.6,
+      "r2y": 78.1,
+      "r3y": 144.3
+    },
+    {
+      "ticker": "UNIABEXAL",
+      "score": 81,
+      "bucket": "75+",
+      "r1y": 10.7,
+      "r2y": 24,
+      "r3y": 74
+    },
+    {
+      "ticker": "SKMEGGPROD",
+      "score": 81,
+      "bucket": "75+",
+      "r1y": 10.2,
+      "r2y": 127.4,
+      "r3y": 17.7
+    },
+    {
       "ticker": "GANDHAR",
       "score": 80,
       "bucket": "75+",
-      "r1y": 86.2,
-      "r2y": 25.7,
+      "r1y": 86.9,
+      "r2y": 19.8,
       "r3y": null
     },
     {
-      "ticker": "VALIANT",
+      "ticker": "SOTL",
+      "score": 79,
+      "bucket": "75+",
+      "r1y": 64.8,
+      "r2y": 27.4,
+      "r3y": 88.5
+    },
+    {
+      "ticker": "JAYKAY",
       "score": 78,
       "bucket": "75+",
       "r1y": null,
@@ -236,108 +273,76 @@
       "r3y": null
     },
     {
-      "ticker": "RPEL",
+      "ticker": "VALIANT",
+      "score": 78,
+      "bucket": "75+",
+      "r1y": 120.1,
+      "r2y": 319.4,
+      "r3y": 689.4
+    },
+    {
+      "ticker": "SHARDACROP",
       "score": 76,
       "bucket": "75+",
-      "r1y": 92.6,
-      "r2y": 147.5,
-      "r3y": null
+      "r1y": -18.2,
+      "r2y": -15.5,
+      "r3y": 65.4
+    },
+    {
+      "ticker": "DEEPINDS",
+      "score": 76,
+      "bucket": "75+",
+      "r1y": 31.3,
+      "r2y": 25.4,
+      "r3y": 148.3
     },
     {
       "ticker": "QUESS",
       "score": 76,
       "bucket": "75+",
-      "r1y": 61.5,
-      "r2y": -43.6,
-      "r3y": -13.8
-    },
-    {
-      "ticker": "JAYKAY",
-      "score": 76,
-      "bucket": "75+",
-      "r1y": null,
-      "r2y": null,
-      "r3y": null
+      "r1y": 57.3,
+      "r2y": -47.3,
+      "r3y": -24.5
     },
     {
       "ticker": "KAMDHENU",
       "score": 76,
       "bucket": "75+",
-      "r1y": 42.7,
-      "r2y": -18.1,
-      "r3y": 34.6
+      "r1y": 45.5,
+      "r2y": -18,
+      "r3y": 30.8
     },
     {
-      "ticker": "SOTL",
+      "ticker": "INFOBEAN",
       "score": 75,
       "bucket": "75+",
-      "r1y": 53.7,
-      "r2y": 19.3,
-      "r3y": 77
+      "r1y": 3.7,
+      "r2y": 43.2,
+      "r3y": 49.3
     },
     {
-      "ticker": "DEEPINDS",
+      "ticker": "VIKRAMSOLR",
       "score": 74,
       "bucket": "65-74",
-      "r1y": 31.7,
-      "r2y": 32,
-      "r3y": 150.9
+      "r1y": -45.4,
+      "r2y": null,
+      "r3y": null
     },
     {
-      "ticker": "DPABHUSHAN",
+      "ticker": "INDOTECH",
       "score": 73,
       "bucket": "65-74",
-      "r1y": 10.1,
-      "r2y": 13.2,
-      "r3y": 200
+      "r1y": 36.9,
+      "r2y": -17.1,
+      "r3y": 321.9
     },
     {
-      "ticker": "TBZ",
-      "score": 73,
-      "bucket": "65-74",
-      "r1y": 224.9,
-      "r2y": 163.1,
-      "r3y": 372
-    },
-    {
-      "ticker": "ASHIANA",
+      "ticker": "APCOTEXIND",
       "score": 72,
       "bucket": "65-74",
-      "r1y": 20.3,
-      "r2y": 19.2,
-      "r3y": 61.3
-    },
-    {
-      "ticker": "TIPSMUSIC",
-      "score": 71,
-      "bucket": "65-74",
-      "r1y": 53.6,
-      "r2y": -10.4,
-      "r3y": 128.7
-    },
-    {
-      "ticker": "JAYBARMARU",
-      "score": 71,
-      "bucket": "65-74",
-      "r1y": 41.6,
-      "r2y": 45.6,
-      "r3y": 22.4
-    },
-    {
-      "ticker": "SEAMECLTD",
-      "score": 70,
-      "bucket": "65-74",
-      "r1y": 64.1,
-      "r2y": 12.6,
-      "r3y": 110.6
-    },
-    {
-      "ticker": "STEELCAS",
-      "score": 70,
-      "bucket": "65-74",
-      "r1y": 64.6,
-      "r2y": 146.1,
-      "r3y": 194.5
+      "r1y": 20.6,
+      "r2y": 23.7,
+      "r3y": -1.4
     }
   ]
 }
