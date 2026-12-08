@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T01:14:22.970Z",
+  "generatedAt": "2026-12-08T23:23:43.760Z",
   "frozen": false,
   "config": {
     "minSamples": 20,
@@ -18,10 +18,10 @@
   },
   "weights": {
     "confluence": {
-      "*": 0.825,
-      "CONFLUENCE_USS_ELITE": 0.76,
-      "CONFLUENCE_USS_PERFECT": 0.934,
-      "CONFLUENCE_USS_STRONG": 0.837
+      "*": 0.812,
+      "CONFLUENCE_USS_ELITE": 0.739,
+      "CONFLUENCE_USS_PERFECT": 0.927,
+      "CONFLUENCE_USS_STRONG": 0.822
     },
     "apex": {
       "*": 0.989,
@@ -29,62 +29,62 @@
       "APEX_BUY": 1
     },
     "triggers": {
-      "*": 0.937,
-      "ARMED": 0.876,
-      "ARMED_NO_VCP": 0.865,
-      "BREAKOUT_VALID": 1.162,
+      "*": 0.929,
+      "ARMED": 0.864,
+      "ARMED_NO_VCP": 0.861,
+      "BREAKOUT_VALID": 1.163,
       "DMA200_RECLAIM": 1,
-      "LIVE_BREAKOUT": 1.045,
+      "LIVE_BREAKOUT": 1.044,
       "VOL_SURGE": 1.156
     },
     "breakout2": {
-      "*": 0.902,
-      "BREAKOUT_VALID": 0.83,
-      "VOL_SURGE": 0.873
+      "*": 0.896,
+      "BREAKOUT_VALID": 0.828,
+      "VOL_SURGE": 0.869
     },
     "debate": {
-      "*": 0.829,
-      "DEBATE_CONTRARIAN": 0.769,
-      "DEBATE_HOT": 1.07,
-      "DEBATE_MOMENTUM": 1.018
+      "*": 0.814,
+      "DEBATE_CONTRARIAN": 0.754,
+      "DEBATE_HOT": 1.05,
+      "DEBATE_MOMENTUM": 1.01
     },
     "creamy": {
-      "*": 1.143,
-      "EPS_MOMENTUM": 1.143
+      "*": 1.157,
+      "EPS_MOMENTUM": 1.157
     },
     "bestpicks": {
-      "rsRating": 1.313,
-      "ret126_21": 1.321,
-      "ret63": 1.32,
-      "high52prox": 0.672,
-      "distSma200": 1.317,
-      "riskAdjMom": 0.672,
-      "trendStack": 1.274,
-      "vcp": 0.85,
-      "stage2": 0.947,
-      "volSurge": 0.989,
-      "nearPivot": 0.672,
-      "rsLineNewHigh": 0.745,
-      "udVolRatio": 0.745,
-      "apexQuality": 0.745,
-      "apexGrowth": 0.745,
-      "roe": 0.672,
-      "epsGwth5Y": 0.672,
-      "earnMom": 1.04,
+      "rsRating": 1.36,
+      "ret126_21": 1.37,
+      "ret63": 1.37,
+      "high52prox": 0.62,
+      "distSma200": 1.366,
+      "riskAdjMom": 0.62,
+      "trendStack": 1.322,
+      "vcp": 0.745,
+      "stage2": 1.088,
+      "volSurge": 1.086,
+      "nearPivot": 0.62,
+      "rsLineNewHigh": 0.672,
+      "udVolRatio": 0.672,
+      "apexQuality": 0.672,
+      "apexGrowth": 0.672,
+      "roe": 0.62,
+      "epsGwth5Y": 0.62,
+      "earnMom": 1.173,
       "earnAccel": 1,
-      "apexValue": 0.745,
-      "fcfYield": 1.252,
-      "pegInv": 1.196,
-      "promoterHolding": 0.672,
-      "promoterChg3M": 0.745,
-      "deliverySurge": 0.672,
-      "bulkDealBuy": 1.102,
-      "screenerCount": 0.672,
+      "apexValue": 0.672,
+      "fcfYield": 1.324,
+      "pegInv": 1.247,
+      "promoterHolding": 0.62,
+      "promoterChg3M": 0.672,
+      "deliverySurge": 0.62,
+      "bulkDealBuy": 1.173,
+      "screenerCount": 0.62,
       "apexConvergence": 1
     },
     "breakout2-factors": {
       "stage": 1,
-      "vcp": 1.129,
+      "vcp": 1.139,
       "volDryUp": 1,
       "atrTight": 1.298,
       "accum": 1
@@ -101,37 +101,37 @@
   },
   "signals": {
     "stopAtrMult": 2,
-    "targetRRMult": 1.49,
+    "targetRRMult": 1.491,
     "basisMedianR": -0.02
   },
   "provenance": {
     "confluence|*": {
-      "prev": 0.843,
-      "next": 0.825,
+      "prev": 0.825,
+      "next": 0.812,
       "edge": -1.51,
       "n": 354,
       "horizon": "20d",
       "reason": "alpha -1.51% @20d, n=354, conf=0.934"
     },
     "confluence|CONFLUENCE_USS_ELITE": {
-      "prev": 0.789,
-      "next": 0.76,
-      "edge": -2.56,
-      "n": 192,
+      "prev": 0.76,
+      "next": 0.739,
+      "edge": -2.59,
+      "n": 193,
       "horizon": "20d",
-      "reason": "alpha -2.56% @20d, n=192, conf=0.885"
+      "reason": "alpha -2.59% @20d, n=193, conf=0.885"
     },
     "confluence|CONFLUENCE_USS_PERFECT": {
-      "prev": 0.943,
-      "next": 0.934,
+      "prev": 0.934,
+      "next": 0.927,
       "edge": -0.89,
       "n": 39,
       "horizon": "20d",
       "reason": "alpha -0.89% @20d, n=39, conf=0.609"
     },
     "confluence|CONFLUENCE_USS_STRONG": {
-      "prev": 0.858,
-      "next": 0.837,
+      "prev": 0.837,
+      "next": 0.822,
       "edge": -1.48,
       "n": 354,
       "horizon": "20d",
@@ -162,32 +162,32 @@
       "reason": "insufficient data (n=3 < 20) -> neutral"
     },
     "triggers|*": {
-      "prev": 0.949,
-      "next": 0.937,
-      "edge": -0.6,
-      "n": 321,
+      "prev": 0.937,
+      "next": 0.929,
+      "edge": -0.59,
+      "n": 324,
       "horizon": "20d",
-      "reason": "alpha -0.6% @20d, n=321, conf=0.928"
+      "reason": "alpha -0.59% @20d, n=324, conf=0.928"
     },
     "triggers|ARMED": {
-      "prev": 0.895,
-      "next": 0.876,
-      "edge": -1.2,
-      "n": 189,
+      "prev": 0.876,
+      "next": 0.864,
+      "edge": -1.18,
+      "n": 192,
       "horizon": "20d",
-      "reason": "alpha -1.2% @20d, n=189, conf=0.883"
+      "reason": "alpha -1.18% @20d, n=192, conf=0.885"
     },
     "triggers|ARMED_NO_VCP": {
-      "prev": 0.875,
-      "next": 0.865,
-      "edge": -1.17,
-      "n": 135,
+      "prev": 0.865,
+      "next": 0.861,
+      "edge": -1.11,
+      "n": 138,
       "horizon": "20d",
-      "reason": "alpha -1.17% @20d, n=135, conf=0.844"
+      "reason": "alpha -1.11% @20d, n=138, conf=0.847"
     },
     "triggers|BREAKOUT_VALID": {
-      "prev": 1.161,
-      "next": 1.162,
+      "prev": 1.162,
+      "next": 1.163,
       "edge": 1.7,
       "n": 45,
       "horizon": "20d",
@@ -202,8 +202,8 @@
       "reason": "insufficient data (n=1 < 20) -> neutral"
     },
     "triggers|LIVE_BREAKOUT": {
-      "prev": 1.046,
-      "next": 1.045,
+      "prev": 1.045,
+      "next": 1.044,
       "edge": 0.3,
       "n": 159,
       "horizon": "20d",
@@ -218,182 +218,182 @@
       "reason": "alpha +1.56% @20d, n=48, conf=0.658"
     },
     "breakout2|*": {
-      "prev": 0.908,
-      "next": 0.902,
-      "edge": -0.73,
-      "n": 348,
+      "prev": 0.902,
+      "next": 0.896,
+      "edge": -0.77,
+      "n": 351,
       "horizon": "20d",
-      "reason": "alpha -0.73% @20d, n=348, conf=0.933"
+      "reason": "alpha -0.77% @20d, n=351, conf=0.934"
     },
     "breakout2|BREAKOUT_VALID": {
-      "prev": 0.833,
-      "next": 0.83,
-      "edge": -1.23,
-      "n": 282,
+      "prev": 0.83,
+      "next": 0.828,
+      "edge": -1.22,
+      "n": 285,
       "horizon": "20d",
-      "reason": "alpha -1.23% @20d, n=282, conf=0.919"
+      "reason": "alpha -1.22% @20d, n=285, conf=0.919"
     },
     "breakout2|VOL_SURGE": {
-      "prev": 0.878,
-      "next": 0.873,
-      "edge": -0.93,
-      "n": 339,
+      "prev": 0.873,
+      "next": 0.869,
+      "edge": -0.94,
+      "n": 342,
       "horizon": "20d",
-      "reason": "alpha -0.93% @20d, n=339, conf=0.931"
+      "reason": "alpha -0.94% @20d, n=342, conf=0.932"
     },
     "debate|*": {
-      "prev": 0.848,
-      "next": 0.829,
-      "edge": -1.53,
-      "n": 282,
+      "prev": 0.829,
+      "next": 0.814,
+      "edge": -1.58,
+      "n": 285,
       "horizon": "20d",
-      "reason": "alpha -1.53% @20d, n=282, conf=0.919"
+      "reason": "alpha -1.58% @20d, n=285, conf=0.919"
     },
     "debate|DEBATE_CONTRARIAN": {
-      "prev": 0.791,
-      "next": 0.769,
+      "prev": 0.769,
+      "next": 0.754,
       "edge": -2.25,
       "n": 198,
       "horizon": "20d",
       "reason": "alpha -2.25% @20d, n=198, conf=0.888"
     },
     "debate|DEBATE_HOT": {
-      "prev": 1.099,
-      "next": 1.07,
+      "prev": 1.07,
+      "next": 1.05,
       "edge": 0.02,
       "n": 90,
       "horizon": "20d",
       "reason": "alpha +0.02% @20d, n=90, conf=0.783"
     },
     "debate|DEBATE_MOMENTUM": {
-      "prev": 1.029,
-      "next": 1.018,
+      "prev": 1.018,
+      "next": 1.01,
       "edge": -0.05,
       "n": 132,
       "horizon": "20d",
       "reason": "alpha -0.05% @20d, n=132, conf=0.841"
     },
     "creamy|*": {
-      "prev": 1.124,
-      "next": 1.143,
+      "prev": 1.143,
+      "next": 1.157,
       "edge": 2.01,
       "n": 45,
       "horizon": "60d",
       "reason": "alpha +2.01% @60d, n=45, conf=0.643"
     },
     "creamy|EPS_MOMENTUM": {
-      "prev": 1.124,
-      "next": 1.143,
+      "prev": 1.143,
+      "next": 1.157,
       "edge": 2.01,
       "n": 45,
       "horizon": "60d",
       "reason": "alpha +2.01% @60d, n=45, conf=0.643"
     },
     "bestpicks|rsRating": {
-      "prev": 1.246,
-      "next": 1.313,
+      "prev": 1.313,
+      "next": 1.36,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.138 recent=null n=991"
     },
     "bestpicks|ret126_21": {
-      "prev": 1.25,
-      "next": 1.321,
+      "prev": 1.321,
+      "next": 1.37,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.168 recent=null n=567"
     },
     "bestpicks|ret63": {
-      "prev": 1.249,
-      "next": 1.32,
+      "prev": 1.32,
+      "next": 1.37,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.169 recent=null n=569"
     },
     "bestpicks|high52prox": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.03 n=569 -> demote"
     },
     "bestpicks|distSma200": {
-      "prev": 1.247,
-      "next": 1.317,
+      "prev": 1.317,
+      "next": 1.366,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.157 recent=null n=562"
     },
     "bestpicks|riskAdjMom": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.029 n=991 -> demote"
     },
     "bestpicks|trendStack": {
-      "prev": 1.206,
-      "next": 1.274,
+      "prev": 1.274,
+      "next": 1.322,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.106 recent=null n=562"
     },
     "bestpicks|vcp": {
-      "prev": 1,
-      "next": 0.85,
+      "prev": 0.85,
+      "next": 0.745,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.085 n=569 -> demote"
     },
     "bestpicks|stage2": {
-      "prev": 0.745,
-      "next": 0.947,
+      "prev": 0.947,
+      "next": 1.088,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.096 recent=null n=569"
     },
     "bestpicks|volSurge": {
-      "prev": 0.85,
-      "next": 0.989,
+      "prev": 0.989,
+      "next": 1.086,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.059 recent=null n=569"
     },
     "bestpicks|nearPivot": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.028 n=569 -> demote"
     },
     "bestpicks|rsLineNewHigh": {
-      "prev": 0.85,
-      "next": 0.745,
+      "prev": 0.745,
+      "next": 0.672,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.004 n=509 -> demote"
     },
     "bestpicks|udVolRatio": {
-      "prev": 0.85,
-      "next": 0.745,
+      "prev": 0.745,
+      "next": 0.672,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.058 n=509 -> demote"
     },
     "bestpicks|apexQuality": {
-      "prev": 0.85,
-      "next": 0.745,
+      "prev": 0.745,
+      "next": 0.672,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.169 n=242 -> demote"
     },
     "bestpicks|apexGrowth": {
-      "prev": 0.85,
-      "next": 0.745,
+      "prev": 0.745,
+      "next": 0.672,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.025 n=242 -> demote"
     },
     "bestpicks|roe": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.154 n=446 -> demote"
     },
     "bestpicks|epsGwth5Y": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.014 n=405 -> demote"
     },
     "bestpicks|earnMom": {
-      "prev": 0.85,
-      "next": 1.04,
+      "prev": 1.04,
+      "next": 1.173,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.165 recent=null n=148"
     },
@@ -404,50 +404,50 @@
       "reason": "INSUFFICIENT (n=140) -> neutral prior"
     },
     "bestpicks|apexValue": {
-      "prev": 0.85,
-      "next": 0.745,
+      "prev": 0.745,
+      "next": 0.672,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.044 n=242 -> demote"
     },
     "bestpicks|fcfYield": {
-      "prev": 1.149,
-      "next": 1.252,
+      "prev": 1.252,
+      "next": 1.324,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.187 recent=null n=242"
     },
     "bestpicks|pegInv": {
-      "prev": 1.123,
-      "next": 1.196,
+      "prev": 1.196,
+      "next": 1.247,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.075 recent=null n=183"
     },
     "bestpicks|promoterHolding": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.114 n=449 -> demote"
     },
     "bestpicks|promoterChg3M": {
-      "prev": 0.85,
-      "next": 0.745,
+      "prev": 0.745,
+      "next": 0.672,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.107 n=237 -> demote"
     },
     "bestpicks|deliverySurge": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=0.004 n=1173 -> demote"
     },
     "bestpicks|bulkDealBuy": {
-      "prev": 1,
-      "next": 1.102,
+      "prev": 1.102,
+      "next": 1.173,
       "verdict": "LIVE",
       "reason": "LIVE ic=0.066 recent=null n=1086"
     },
     "bestpicks|screenerCount": {
-      "prev": 0.745,
-      "next": 0.672,
+      "prev": 0.672,
+      "next": 0.62,
       "verdict": "SHADOW",
       "reason": "SHADOW (failed gate) ic=-0.019 n=1173 -> demote"
     },
@@ -461,44 +461,288 @@
       "prev": 1,
       "next": 1,
       "verdict": "NEUTRAL",
-      "ic": -0.011,
-      "n": 1095,
-      "reason": "NEUTRAL ic=-0.011 n=1095 (inside noise band) -> drift to neutral"
+      "ic": -0.012,
+      "n": 1111,
+      "reason": "NEUTRAL ic=-0.012 n=1111 (inside noise band) -> drift to neutral"
     },
     "breakout2-factors|vcp": {
-      "prev": 1.115,
-      "next": 1.129,
+      "prev": 1.129,
+      "next": 1.139,
       "verdict": "LIVE",
       "ic": 0.065,
-      "n": 1095,
-      "reason": "LIVE ic=0.065 n=1095 -> promote"
+      "n": 1111,
+      "reason": "LIVE ic=0.065 n=1111 -> promote"
     },
     "breakout2-factors|volDryUp": {
       "prev": 1,
       "next": 1,
       "verdict": "NEUTRAL",
-      "ic": -0.014,
-      "n": 434,
-      "reason": "NEUTRAL ic=-0.014 n=434 (inside noise band) -> drift to neutral"
+      "ic": -0.015,
+      "n": 450,
+      "reason": "NEUTRAL ic=-0.015 n=450 (inside noise band) -> drift to neutral"
     },
     "breakout2-factors|atrTight": {
-      "prev": 1.295,
+      "prev": 1.298,
       "next": 1.298,
       "verdict": "LIVE",
-      "ic": 0.149,
-      "n": 1095,
-      "reason": "LIVE ic=0.149 n=1095 -> promote"
+      "ic": 0.145,
+      "n": 1111,
+      "reason": "LIVE ic=0.145 n=1111 -> promote"
     },
     "breakout2-factors|accum": {
       "prev": 1,
       "next": 1,
       "verdict": "NEUTRAL",
-      "ic": -0.095,
-      "n": 434,
-      "reason": "NEUTRAL ic=-0.095 n=434 (inside noise band) -> drift to neutral"
+      "ic": -0.079,
+      "n": 450,
+      "reason": "NEUTRAL ic=-0.079 n=450 (inside noise band) -> drift to neutral"
     }
   },
   "history": [
+    {
+      "generatedAt": "2026-12-08T23:23:43.760Z",
+      "changes": [
+        {
+          "key": "confluence|*",
+          "prev": 0.825,
+          "next": 0.812,
+          "edge": -1.51,
+          "n": 354,
+          "horizon": "20d"
+        },
+        {
+          "key": "confluence|CONFLUENCE_USS_ELITE",
+          "prev": 0.76,
+          "next": 0.739,
+          "edge": -2.59,
+          "n": 193,
+          "horizon": "20d"
+        },
+        {
+          "key": "confluence|CONFLUENCE_USS_PERFECT",
+          "prev": 0.934,
+          "next": 0.927,
+          "edge": -0.89,
+          "n": 39,
+          "horizon": "20d"
+        },
+        {
+          "key": "confluence|CONFLUENCE_USS_STRONG",
+          "prev": 0.837,
+          "next": 0.822,
+          "edge": -1.48,
+          "n": 354,
+          "horizon": "20d"
+        },
+        {
+          "key": "triggers|*",
+          "prev": 0.937,
+          "next": 0.929,
+          "edge": -0.59,
+          "n": 324,
+          "horizon": "20d"
+        },
+        {
+          "key": "triggers|ARMED",
+          "prev": 0.876,
+          "next": 0.864,
+          "edge": -1.18,
+          "n": 192,
+          "horizon": "20d"
+        },
+        {
+          "key": "breakout2|*",
+          "prev": 0.902,
+          "next": 0.896,
+          "edge": -0.77,
+          "n": 351,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|*",
+          "prev": 0.829,
+          "next": 0.814,
+          "edge": -1.58,
+          "n": 285,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|DEBATE_CONTRARIAN",
+          "prev": 0.769,
+          "next": 0.754,
+          "edge": -2.25,
+          "n": 198,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|DEBATE_HOT",
+          "prev": 1.07,
+          "next": 1.05,
+          "edge": 0.02,
+          "n": 90,
+          "horizon": "20d"
+        },
+        {
+          "key": "debate|DEBATE_MOMENTUM",
+          "prev": 1.018,
+          "next": 1.01,
+          "edge": -0.05,
+          "n": 132,
+          "horizon": "20d"
+        },
+        {
+          "key": "creamy|*",
+          "prev": 1.143,
+          "next": 1.157,
+          "edge": 2.01,
+          "n": 45,
+          "horizon": "60d"
+        },
+        {
+          "key": "creamy|EPS_MOMENTUM",
+          "prev": 1.143,
+          "next": 1.157,
+          "edge": 2.01,
+          "n": 45,
+          "horizon": "60d"
+        },
+        {
+          "key": "bestpicks|rsRating",
+          "prev": 1.313,
+          "next": 1.36
+        },
+        {
+          "key": "bestpicks|ret126_21",
+          "prev": 1.321,
+          "next": 1.37
+        },
+        {
+          "key": "bestpicks|ret63",
+          "prev": 1.32,
+          "next": 1.37
+        },
+        {
+          "key": "bestpicks|high52prox",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|distSma200",
+          "prev": 1.317,
+          "next": 1.366
+        },
+        {
+          "key": "bestpicks|riskAdjMom",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|trendStack",
+          "prev": 1.274,
+          "next": 1.322
+        },
+        {
+          "key": "bestpicks|vcp",
+          "prev": 0.85,
+          "next": 0.745
+        },
+        {
+          "key": "bestpicks|stage2",
+          "prev": 0.947,
+          "next": 1.088
+        },
+        {
+          "key": "bestpicks|volSurge",
+          "prev": 0.989,
+          "next": 1.086
+        },
+        {
+          "key": "bestpicks|nearPivot",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|rsLineNewHigh",
+          "prev": 0.745,
+          "next": 0.672
+        },
+        {
+          "key": "bestpicks|udVolRatio",
+          "prev": 0.745,
+          "next": 0.672
+        },
+        {
+          "key": "bestpicks|apexQuality",
+          "prev": 0.745,
+          "next": 0.672
+        },
+        {
+          "key": "bestpicks|apexGrowth",
+          "prev": 0.745,
+          "next": 0.672
+        },
+        {
+          "key": "bestpicks|roe",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|epsGwth5Y",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|earnMom",
+          "prev": 1.04,
+          "next": 1.173
+        },
+        {
+          "key": "bestpicks|apexValue",
+          "prev": 0.745,
+          "next": 0.672
+        },
+        {
+          "key": "bestpicks|fcfYield",
+          "prev": 1.252,
+          "next": 1.324
+        },
+        {
+          "key": "bestpicks|pegInv",
+          "prev": 1.196,
+          "next": 1.247
+        },
+        {
+          "key": "bestpicks|promoterHolding",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|promoterChg3M",
+          "prev": 0.745,
+          "next": 0.672
+        },
+        {
+          "key": "bestpicks|deliverySurge",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "bestpicks|bulkDealBuy",
+          "prev": 1.102,
+          "next": 1.173
+        },
+        {
+          "key": "bestpicks|screenerCount",
+          "prev": 0.672,
+          "next": 0.62
+        },
+        {
+          "key": "breakout2-factors|vcp",
+          "prev": 1.129,
+          "next": 1.139
+        }
+      ]
+    },
     {
       "generatedAt": "2026-12-08T01:14:22.970Z",
       "changes": [
@@ -3154,59 +3398,6 @@
           "next": 1.206,
           "edge": 2.33,
           "n": 57,
-          "horizon": "20d"
-        }
-      ]
-    },
-    {
-      "generatedAt": "2026-10-01T17:38:40.108Z",
-      "changes": [
-        {
-          "key": "confluence|*",
-          "prev": 1.216,
-          "next": 1.222,
-          "edge": 1.79,
-          "n": 195,
-          "horizon": "20d"
-        },
-        {
-          "key": "confluence|CONFLUENCE_USS_ELITE",
-          "prev": 1.199,
-          "next": 1.187,
-          "edge": 1.31,
-          "n": 83,
-          "horizon": "20d"
-        },
-        {
-          "key": "triggers|ARMED",
-          "prev": 1.083,
-          "next": 1.124,
-          "edge": 2.4,
-          "n": 48,
-          "horizon": "20d"
-        },
-        {
-          "key": "triggers|ARMED_NO_VCP",
-          "prev": 0.967,
-          "next": 0.962,
-          "edge": -0.48,
-          "n": 45,
-          "horizon": "20d"
-        },
-        {
-          "key": "debate|DEBATE_HOT",
-          "prev": 1.186,
-          "next": 1.198,
-          "edge": 2.33,
-          "n": 57,
-          "horizon": "20d"
-        },
-        {
-          "key": "debate|DEBATE_MOMENTUM",
-          "prev": 1.155,
-          "next": 1.15,
-          "edge": 1.07,
-          "n": 111,
           "horizon": "20d"
         }
       ]
