@@ -14,7 +14,8 @@ const BENCH = '^NSEI';
 // simply null inside computeRegimeV2; the run never crashes because of them.
 const MIDCAP   = '^NSEMDCP50';
 const SMALLCAP = '^CNXSC';
-const LOOKBACK_DAYS = 150; // calendar days ≈ 100 trading bars (63d spread needs 64+)
+const VIX_SYM  = '^INDIAVIX';
+const LOOKBACK_DAYS = 320; // calendar days ≈ 220 trading bars (SMA200 + 63d spread)
 
 async function fetchBars(symbol) {
   const p1 = new Date(Date.now() - LOOKBACK_DAYS * 86400000);
@@ -80,17 +81,25 @@ async function main() {
     process.exit(1);
   }
 
-  console.log('Fetching optional V2 components (midcap / smallcap / breadth)...');
-  const [midcapBars, smallcapBars] = await Promise.all([
+  console.log('Fetching optional V2 components (midcap / smallcap / VIX / breadth)...');
+  const [midcapBars, smallcapBars, vixBars] = await Promise.all([
     fetchOptional(MIDCAP),
     fetchOptional(SMALLCAP),
+    fetchOptional(VIX_SYM),
   ]);
+  let vixLevel = (vixBars && vixBars.length) ? vixBars[vixBars.length - 1].close : null;
+  if (vixLevel == null) {
+    try {
+      const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'docs', 'macro.json'), 'utf8'));
+      if (m && m.components && typeof m.components.vixLevel === 'number') vixLevel = m.components.vixLevel;
+    } catch { /* optional */ }
+  }
   const breadth = computeBreadthFromSidecar();
 
-  const regime = computeRegimeV2(bars, { midcapBars, smallcapBars, breadth });
+  const regime = computeRegimeV2(bars, { midcapBars, smallcapBars, breadth, vixLevel });
   const written = writeRegime(regime);
   const c = regime.components || {};
-  console.log(`Regime: ${regime.isBearMarket ? 'BEAR' : 'BULL'} | Nifty ${regime.price?.toFixed(0)} vs EMA26 ${regime.ema26} | 22D ${regime.ret22D != null ? (regime.ret22D >= 0 ? '+' : '') + regime.ret22D + '%' : '—'}`);
+  console.log(`Regime: ${regime.isBearMarket ? 'BEAR' : 'BULL'} [${regime.regimeTier}] | Nifty ${regime.price?.toFixed(0)} vs EMA26 ${regime.ema26} / SMA200 ${regime.sma200 ?? '—'} | VIX ${regime.vixLevel ?? '—'} | 22D ${regime.ret22D != null ? (regime.ret22D >= 0 ? '+' : '') + regime.ret22D + '%' : '—'}`);
   console.log(`  riskScore ${regime.riskScore}/100 (trend ${c.trendScore} + distDays ${c.ddScore} + breadth ${c.breadthScore} + smallcap ${c.spreadScore})${c.oldRuleBear ? ' | old rule: BEAR' : ''}`);
   console.log(`  distDays ${regime.distributionDays ?? '—'} [${regime.ddBasis ?? '—'}] | breadth200 ${regime.breadthPct200 ?? '—'}% | netNewHighs ${regime.netNewHighsPct ?? '—'}% | smallVsNifty63 ${regime.smallVsNifty63 ?? '—'}%`);
   console.log(`Wrote ${REGIME_PATH} @ ${written.asOf}`);

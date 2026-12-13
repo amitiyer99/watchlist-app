@@ -40,11 +40,13 @@ const BATCH_SIZE       = 5;
 const BATCH_PAUSE_MS   = 300;
 
 function parseArgs(argv) {
-  const args = { max: 2000, tickers: null, years: DEFAULT_YEARS, universe: DEFAULT_UNIVERSE };
+  const args = { max: 2000, tickers: null, years: DEFAULT_YEARS, universe: DEFAULT_UNIVERSE, exitMode: null, costBps: null };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--max' && argv[i + 1]) args.max = parseInt(argv[++i], 10) || args.max;
     else if (argv[i] === '--years' && argv[i + 1]) args.years = parseInt(argv[++i], 10) || args.years;
     else if (argv[i] === '--universe' && argv[i + 1]) args.universe = argv[++i];
+    else if (argv[i] === '--exit-mode' && argv[i + 1]) args.exitMode = argv[++i];
+    else if (argv[i] === '--cost-bps' && argv[i + 1]) args.costBps = parseFloat(argv[++i]);
     else if (argv[i] === '--quick') { args.universe = 'watchlist'; args.years = 3; args.max = 200; }
     else if (argv[i] === '--tickers' && argv[i + 1]) {
       args.tickers = argv[++i].split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -129,8 +131,11 @@ async function main() {
   tickers = tickers.slice(0, args.max);
 
   const cfg = signalConfig.resolve();
+  if (args.exitMode) cfg.exitMode = args.exitMode;
+  if (args.costBps != null && isFinite(args.costBps)) cfg.roundTripCostPct = args.costBps / 10000;
+  const effCostBps = Math.round(((cfg.roundTripCostPct ?? core.DEFAULT_ROUND_TRIP_COST_PCT) * 10000));
   console.log(`Backtesting ${tickers.length} tickers (${args.universe}), ~${args.years}y daily bars`);
-  console.log(`Config: pivot=${cfg.pivotLookback} volMult=${cfg.volMult} nearHigh=${cfg.nearHighPct} stop=${cfg.stopAtrMult}xATR target=${cfg.targetRRMult}R hold<=${cfg.maxHoldDays}d`);
+  console.log(`Config: pivot=${cfg.pivotLookback} volMult=${cfg.volMult} nearHigh=${cfg.nearHighPct} stop=${cfg.stopAtrMult}xATR target=${cfg.targetRRMult}R exit=${cfg.exitMode || 'target'} cost=${effCostBps}bps hold<=${cfg.maxHoldDays}d`);
 
   const barsByTicker = await loadAllBars(tickers, {
     minBars: cfg.warmupBars + 20, years: args.years,

@@ -47,7 +47,7 @@ const fmtPrice = v => fmtPriceBase(v, { min: 0 });
 const fmtCr = v => typeof v === 'number' ? '₹' + Math.round(v).toLocaleString('en-IN') + ' Cr' : '—';
 
 const SCREENER_LABEL = { apex: 'APEX', breakout2: 'Breakout', creamy: 'Creamy', multibagger: 'MBF', indianresearch: 'IR', rocket: 'Rocket' };
-const BLOCK_LABEL = { momentum: 'Mom', technical: 'Tech', quality: 'Qual', value: 'Val', conviction: 'Conv' };
+const BLOCK_LABEL = { momentum: 'Mom', technical: 'Tech', quality: 'Qual', value: 'Val', conviction: 'Conv', lowvol: 'LowVol' };
 const FALLBACK_STOP_PCT = 8; // when no ATR or pivot — stop ≈ 8% below entry
 
 function convColour(v) {
@@ -176,8 +176,8 @@ function buildRows(list, regime, tickerUrls, probKey) {
     const cc = convColour(masterVal);
     const blockChips = BLOCKS.map(b => {
       const z = s.blockZ[b];
-      const zTip = `${BLOCK_LABEL[b]} factor block, z-score ${z ?? '—'}. Positive (green) = better than the universe average on this block; negative (red) = worse. Blocks: Momentum, Technical setup, Quality/fundamentals, Value, Conviction/smart-money.`;
-      return `<span class="bchip tip" tabindex="0" style="color:${zColour(z)}" data-tip="${esc(zTip)}">${BLOCK_LABEL[b]} ${z > 0 ? '+' : ''}${z}</span>`;
+      const zTip = `${BLOCK_LABEL[b] || b} factor block, z-score ${z ?? '—'}. Positive (green) = better than peers/universe on this block; negative (red) = worse. Blocks: Momentum, Technical setup, Quality/fundamentals, Value, Conviction/smart-money, Low-Volatility.`;
+      return `<span class="bchip tip" tabindex="0" style="color:${zColour(z)}" data-tip="${esc(zTip)}">${BLOCK_LABEL[b] || b} ${z > 0 ? '+' : ''}${z}</span>`;
     }).join('');
     const scr = (s.screeners || []).map(id => `<span class="scr tip" tabindex="0" data-tip="Also independently flagged by the ${esc(SCREENER_LABEL[id] || id)} screener — cross-confirmation.">${SCREENER_LABEL[id] || id}</span>`).join('');
     const why = (s.why || []).map(w => `<span class="why tip" tabindex="0" style="border-color:${zColour(w.z)}55;color:${zColour(w.z)}" data-tip="${esc(w.label)} — the feature with the biggest positive contribution to this stock's score (z-score ${w.z}).">${esc(w.label)}</span>`).join('');
@@ -201,6 +201,9 @@ function buildRows(list, regime, tickerUrls, probKey) {
 
     const extPct = s.extPct != null ? s.extPct : ((s.price != null && pivot != null && pivot > 0) ? ((s.price - pivot) / pivot) * 100 : null);
     const extBadge = (extPct != null && extPct > 5) ? EXT.extensionBadge(extPct) : '';
+    const hyBadge = (s.hygiene && s.hygiene.reasons && s.hygiene.reasons.length)
+      ? ` <span class="badge-risk tip" style="background:rgba(239,68,68,0.12);color:#ef4444;border:1px solid rgba(239,68,68,0.3);font-size:0.68rem;padding:1px 5px;border-radius:3px;font-weight:700" tabindex="0" data-tip="Stage-1 Hygiene: ${esc(s.hygiene.reasons.join(' · '))}">&#x2691; Hygiene</span>`
+      : '';
     const eliteBadge = masterVal >= 80 ? `<span class="tag tag-buy tip" tabindex="0" data-tip="Elite Tier (Master ≥80) — the only Best Picks cohort with measured +2.57% 20d median alpha vs Nifty (60.4% beat rate).">★ ELITE (+2.57% α)</span>` : '';
 
     return `<tr${rowMeta}>
@@ -211,7 +214,7 @@ function buildRows(list, regime, tickerUrls, probKey) {
           ${stockActions.buttonsHtml({ ticker: s.ticker, name: s.name, price: s.price || 0, sector: s.sector, panel: bestpicksPanel(s, masterVal, prob, plan, probKey) })}
         </div>
         <div class="ticker-sub">${esc(s.ticker)}${s.sector ? ' · ' + esc(s.sector) : ''}</div>
-        <div class="scr-row">${eliteBadge ? eliteBadge + ' ' : ''}${scr} ${setupBadgeHtml(plan)} ${riskBadge}${extBadge ? ' ' + extBadge : ''}</div>
+        <div class="scr-row">${eliteBadge ? eliteBadge + ' ' : ''}${scr} ${setupBadgeHtml(plan)} ${riskBadge}${hyBadge}${extBadge ? ' ' + extBadge : ''}</div>
       </td>
       <td class="num price-cell" data-price-cell data-live-px="${esc(s.ticker)}">${fmtPrice(s.price)}</td>
       <td class="num dim">${s.marketCap ? fmtCr(s.marketCap) : '—'}</td>
@@ -623,9 +626,10 @@ function main() {
     const pb = (b.winProbByHorizon && b.winProbByHorizon[h]) ?? b.winProb ?? 0;
     return (pb - pa) || ((b.conviction[h] || 0) - (a.conviction[h] || 0)) || (b.master - a.master);
   });
+  const isCleanActionable = s => !s.hygiene || (!s.hygiene.flags.restricted && !s.hygiene.flags.highPledge && !s.hygiene.flags.illiquid);
   const overall = byWinProb('positional').slice(0, 150);
-  const elite = byWinProb('positional').filter(s => (s.master || 0) >= 80).slice(0, 80);
-  const actionable = byWinProb('positional').filter(s => s._plan != null).slice(0, 80);
+  const elite = byWinProb('positional').filter(s => (s.master || 0) >= 80 && isCleanActionable(s)).slice(0, 80);
+  const actionable = byWinProb('positional').filter(s => s._plan != null && isCleanActionable(s)).slice(0, 80);
   const swing = byWinProb('swing').slice(0, 80);
   const positional = byWinProb('positional').slice(0, 80);
   const long = byWinProb('long').slice(0, 80);

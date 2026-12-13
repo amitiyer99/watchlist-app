@@ -13,6 +13,8 @@ const { makeClient, history } = require('./lib/yahoo');   // history() uses char
 const yahooFinance = makeClient();
 const { fmtPrice, fmtPct, esc } = require('./lib/format');
 const { TOOLTIP_CSS, legendHtml } = require('./lib/page-help');
+const { loadSurveillance } = require('./lib/surveillance');
+const { evaluateHygiene, loadHygieneContext } = require('./lib/hygiene');
 
 const OUTPUT_PATH  = path.join(__dirname, 'docs', 'indian-research.html');
 const TECH_BATCH   = 5;
@@ -65,8 +67,9 @@ async function fetchAllStocks() {
   const PAGE = 1000;
   const fields = [
     'ticker', 'name', 'sector', 'mrktCapf', 'lastPrice',
-    'roe', 'aopm', 'epsGwth', 'dbtEqt', 'strown', 'strown3',
-    'acVol', '52wpct', '26wpct', 'apef', 'pbr',
+    'roe', 'roce', 'aopm', 'opmg', 'cafCfoaMgn', '5YcafCfoaMgn',
+    'epsGwth', 'dbtEqt', 'strown', 'strown3', 'promShrPled',
+    'acVol', '52wpct', '26wpct', 'apef', 'pbr', '12mVol', 'beta',
   ];
   const allStocks = [];
   let offset = 0, total = Infinity;
@@ -89,16 +92,23 @@ async function fetchAllStocks() {
         marketCap:       g('mrktCapf'),
         price:           g('lastPrice'),
         roe:             g('roe'),
+        roce:            g('roce'),
         ebitdaMargin:    g('aopm'),
+        ebitdaMargin5y:  g('opmg'),
+        cfoMargin:       g('cafCfoaMgn'),
+        cfoMargin5y:     g('5YcafCfoaMgn'),
         epsGrowth5Y:     g('epsGwth'),
         debtEquity:      g('dbtEqt'),
         promoterHolding: g('strown'),
         promoterChg3M:   g('strown3'),
+        promoterPledge:  g('promShrPled'),
         volume:          g('acVol'),
         ret1Y:           g('52wpct'),
         ret6M:           g('26wpct'),
         pe:              g('apef'),
         pb:              g('pbr'),
+        vol12m:          g('12mVol'),
+        beta:            g('beta'),
       });
     }
     offset += PAGE;
@@ -109,12 +119,23 @@ async function fetchAllStocks() {
 }
 
 // ── Filter 1: Quality & Survival Sieve ───────────────────────────────────────
-function applyFilter1(stocks) {
-  return stocks.filter(s =>
-    s.marketCap  != null && s.marketCap  >= F1_MCAP_MIN && s.marketCap <= F1_MCAP_MAX &&
-    s.roe        != null && s.roe        >= F1_ROE_MIN &&
-    s.debtEquity != null && s.debtEquity <  F1_DE_MAX
-  );
+function applyFilter1(stocks, hygieneOpts = {}) {
+  return stocks.filter(s => {
+    if (!(s.marketCap != null && s.marketCap >= F1_MCAP_MIN && s.marketCap <= F1_MCAP_MAX &&
+          s.roe != null && s.roe >= F1_ROE_MIN &&
+          s.debtEquity != null && s.debtEquity < F1_DE_MAX)) {
+      return false;
+    }
+    const h = evaluateHygiene(s, {
+      surveillance: hygieneOpts.surveillance || null,
+      survFresh: !!hygieneOpts.survFresh,
+      cashflowRow: hygieneOpts.cashflowRows ? hygieneOpts.cashflowRows[s.ticker] : null,
+    });
+    s.cfoToEbitda = h.cfoToEbitda;
+    // Exclude ASM II+/GSM, promoter pledge > 20%, and ex-BFSI CFO/EBITDA < 0.70
+    if (h.flags.restricted || h.flags.highPledge || h.flags.poorCashflow) return false;
+    return true;
+  });
 }
 
 // ── Filter 2: Growth Engine ───────────────────────────────────────────────────
@@ -1005,8 +1026,11 @@ async function main() {
   console.log('\n[1/5] Fetching NSE universe from Tickertape Screener\u2026');
   const allStocks = await fetchAllStocks();
 
-  console.log('\n[2/5] Applying Filter 1 \u2014 Quality & Survival Sieve\u2026');
-  const f1 = applyFilter1(allStocks);
+  console.log('\n[2/5] Applying Filter 1 \u2014 Quality & Survival Sieve (incl. pledge/CFO/surveillance)...');
+  const surveillance = loadSurveillance();
+  const survFresh = !!(surveillance && surveillance.ageHours != null && surveillance.ageHours <= 48);
+  const { cashflowRows } = loadHygieneContext();
+  const f1 = applyFilter1(allStocks, { surveillance, survFresh, cashflowRows });
   console.log(`  MCap \u20b9${F1_MCAP_MIN}\u2013${F1_MCAP_MAX}Cr + ROE \u2265${F1_ROE_MIN}% + D/E <${F1_DE_MAX}: ${allStocks.length} \u2192 ${f1.length} stocks`);
 
   console.log('\n[3/5] Applying Filter 2 \u2014 Growth Engine\u2026');
@@ -1041,7 +1065,14 @@ async function main() {
     ramp(s.debtEquity != null ? (0.5 - s.debtEquity) : null, 0, 0.5, 20) + // balance sheet (lower D/E better)
     ramp(s.promoterHolding, 50, 75, 20)       // skin in the game
   );
-  const toSidecar = (s, active) => ({ ticker: s.ticker, name: s.name, sector: s.sector, price: s.price, marketCap: s.marketCap, score: irScore(s), activeBreakout: active, roe: s.roe, epsGrowth5Y: s.epsGrowth5Y, debtEquity: s.debtEquity, promoterHolding: s.promoterHolding, url: s.slug ? 'https://www.tickertape.in' + s.slug : '' });
+  const toSidecar = (s, active) => ({
+    ticker: s.ticker, name: s.name, sector: s.sector, price: s.price, marketCap: s.marketCap,
+    score: irScore(s), activeBreakout: active,
+    roe: s.roe, roce: s.roce ?? null, epsGrowth5Y: s.epsGrowth5Y, debtEquity: s.debtEquity,
+    promoterHolding: s.promoterHolding, promoterPledge: s.promoterPledge ?? null,
+    cfoToEbitda: s.cfoToEbitda ?? null, vol12m: s.vol12m ?? null, beta: s.beta ?? null,
+    url: s.slug ? 'https://www.tickertape.in' + s.slug : '',
+  });
   const sidecar = [...breakouts.map(s => toSidecar(s, true)), ...watchlist.map(s => toSidecar(s, false))];
   fs.writeFileSync(path.join(__dirname, 'docs', 'indianresearch-tickers.json'), JSON.stringify(sidecar), 'utf8');
   console.log('\nDone.\n');

@@ -118,6 +118,8 @@ async function fetchFundamentals() {
     'epsGwth', '5YrevChg',
     'dbtEqt', 'aint',
     'strown', 'strown3', 'instown3', 'forInstHldng3M',
+    'promShrPled', 'cafCfoa', 'cafCfoaMgn', '5YcafCfoaMgn', 'opmg',
+    '12mVol', 'beta', 'roce', 'pbr',
     'cafFcf', 'pab12Mma', '52whd',
   ];
   const allStocks = [];
@@ -147,6 +149,9 @@ async function fetchFundamentals() {
         pe: g('apef'), pb: g('pbr'), evEbitda: g('evebitd'),
         debtEquity: g('dbtEqt'), intCoverage: g('aint'),
         promoterHolding: g('strown'), promoterChg3M: g('strown3'),
+        promoterPledge: g('promShrPled'),
+        cfoMargin: g('cafCfoaMgn'), cfoMargin5y: g('5YcafCfoaMgn'), ebitdaMargin5y: g('opmg'),
+        vol12m: g('12mVol'), beta: g('beta'), roce: g('roce'),
         mfChg3M: g('instown3'), fiiChg3M: g('forInstHldng3M'),
         fcf: g('cafFcf'), priceAbove200SMA: g('pab12Mma'), awayFrom52WH: g('52whd'),
       });
@@ -752,11 +757,14 @@ function getFiltered(){
 }
 
 function dma200Html(s){
-  if(s.priceAbove200SMA==null)return '';
-  if(s.priceAbove200SMA<0){
-    return '<span class="tier-badge tier-mis" style="font-size:.6rem;padding:1px 5px;margin-left:4px" data-tip="Trading '+Math.abs(s.priceAbove200SMA).toFixed(1)+'% below 200 DMA (Stage 4 Downtrend Risk)">🛑 '+s.priceAbove200SMA.toFixed(1)+'% 200D</span>';
+  var out='';
+  if(s.priceAbove200SMA!=null&&s.priceAbove200SMA<0){
+    out+='<span class="tier-badge tier-mis" style="font-size:.6rem;padding:1px 5px;margin-left:4px" data-tip="Trading '+Math.abs(s.priceAbove200SMA).toFixed(1)+'% below 200 DMA (Stage 4 Downtrend Risk)">🛑 '+s.priceAbove200SMA.toFixed(1)+'% 200D</span>';
   }
-  return '';
+  if(s.hygieneReasons&&s.hygieneReasons.length){
+    out+='<span class="tier-badge tier-mis" style="font-size:.6rem;padding:1px 5px;margin-left:4px" data-tip="Stage-1 Hygiene flag: '+esc(s.hygieneReasons.join(' · '))+'">⚑ Hygiene</span>';
+  }
+  return out;
 }
 
 function renderTable(){
@@ -1103,6 +1111,11 @@ async function main() {
     earningsData = loadEarnings();
     if (earningsData) console.log(`  Earnings calendar: ${earningsData.withDate} symbols with dates`);
   } catch {}
+  const { loadSurveillance } = require('./lib/surveillance');
+  const { evaluateHygiene, loadHygieneContext } = require('./lib/hygiene');
+  const surveillance = loadSurveillance();
+  const survFresh = !!(surveillance && surveillance.ageHours != null && surveillance.ageHours <= 48);
+  const { cashflowRows } = loadHygieneContext();
   const apex = stocks.map(s => {
     const tech = techMap.get(s.ticker) || null;
     const sc   = scorecards[s.sid]     || {};
@@ -1112,6 +1125,17 @@ async function main() {
       delivery = getDelivery(deliveryData, s.ticker);
     }
     const score = calcApexScore(s, tech, delivery);
+    const hygiene = evaluateHygiene({
+      ticker: s.ticker, sector: s.sector, adv20: tech ? tech.adv20 : null,
+      promoterPledge: s.promoterPledge, cfoMargin5y: s.cfoMargin5y, ebitdaMargin5y: s.ebitdaMargin5y,
+      cfoMargin: s.cfoMargin, ebitdaMargin: s.ebitdaMargin,
+    }, { surveillance, cashflowRow: cashflowRows[s.ticker], survFresh });
+    if (!hygiene.pass) {
+      // Stage-1 Hygiene hard gate: cap score & demote BUY/BUILD when pledge/cashflow/surveillance fails
+      if (score.total > 49) { score.total = 49; score.tier = 'Aligned'; }
+      if (hygiene.flags.restricted) score.action = 'PASS';
+      else if (score.action === 'BUY' || score.action === 'BUILD') score.action = 'WATCH';
+    }
     // Earnings-within-7d gate: demote BUY → BUILD, BUILD → WATCH to avoid entering ahead of an event
     let earningsInfo = null;
     if (earningsData) {
@@ -1135,6 +1159,9 @@ async function main() {
       techScore: tech ? (tech.score || 0) : 0,
       nextEarningsDate: earningsInfo ? earningsInfo.nextEarningsDate : null,
       earningsWithin7d: earningsInfo ? !!earningsInfo.earningsWithin7d : false,
+      cfoToEbitda: hygiene.cfoToEbitda,
+      hygienePass: hygiene.pass,
+      hygieneReasons: hygiene.reasons,
       // keep only what's needed for DR modal (trim big arrays)
       marketCap: s.marketCap ? Math.round(s.marketCap) : null,
     };
@@ -1157,8 +1184,12 @@ async function main() {
     // Sub-scores exposed for the Best Picks meta-model (lib/features.js)
     p1: s.p1, p2: s.p2, p3: s.p3, p4: s.p4, p5: s.p5,
     rsRating: s.rsRating ?? null, pegVal: s.pegVal ?? null, fcfYield: s.fcfYield ?? null,
-    roe: s.roe ?? null, epsGwth5Y: s.epsGwth5Y ?? null,
-    promoterHolding: s.promoterHolding ?? null, promoterChg3M: s.promoterChg3M ?? null }));
+    roe: s.roe ?? null, roce: s.roce ?? null, pb: s.pb ?? null, evEbitda: s.evEbitda ?? null,
+    epsGwth5Y: s.epsGwth5Y ?? null,
+    promoterHolding: s.promoterHolding ?? null, promoterChg3M: s.promoterChg3M ?? null,
+    promoterPledge: s.promoterPledge ?? null, cfoToEbitda: s.cfoToEbitda ?? null,
+    vol12m: s.vol12m ?? null, beta: s.beta ?? null,
+    hygienePass: s.hygienePass !== false, hygieneReasons: s.hygieneReasons || [] }));
   fs.writeFileSync(path.join(__dirname, 'docs', 'apex-tickers.json'), JSON.stringify(apexSidecar), 'utf8');
 
   // Phase 2 — append APEX BUY/BUILD calls to the outcome ledger so they can be backtested

@@ -46,14 +46,18 @@ skip=true
 reason=""
 
 # Manual / Keep Alive catch-up always runs. Self-chained runs use the same
-# hours/stale rules as cron so a job queued at 15:50 IST cannot start a
-# full refresh after the close.
+# hours/stale rules as cron so a job queued at 15:50 IST (after SEBI 15:30 close /
+# 15:30-15:40 closing auction) cannot start a full refresh after the close.
+IS_HOLIDAY=$(node -e "const mh=require('./lib/market-hours'); console.log(mh.isMarketHoliday('${TODAY}')?'true':'false')" 2>/dev/null || echo "false")
 if [ "$EVENT" = "workflow_dispatch" ] && [ "$CHAIN" != "true" ]; then
   skip=false
   reason=$([ "$CATCHUP" = "true" ] && echo "manual-catchup" || echo "manual")
 elif [ "$DOW" -gt 5 ]; then
   skip=true
   reason="weekend"
+elif [ "$IS_HOLIDAY" = "true" ] && [ "$STALE" != "true" ]; then
+  skip=true
+  reason="nse-holiday"
 elif [ "$HOUR" -ge 8 ] && [ "$HOUR" -lt 16 ]; then
   skip=false
   reason="market-hours"

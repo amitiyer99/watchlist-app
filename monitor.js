@@ -10,6 +10,7 @@ const cron = require('node-cron');
 const fs = require('fs');
 const path = require('path');
 const { loadRegime } = require('./lib/regime');
+const { getSessionState } = require('./lib/market-hours');
 
 // ── Configuration ──────────────────────────────────────────────────
 const CONFIG_PATH = path.join(__dirname, 'config.json');
@@ -26,7 +27,7 @@ const TRIGGERS_PATH = path.join(__dirname, 'docs', 'triggers.json');
 const { tickertapeLink } = require('./lib/tickertape');
 
 const THRESHOLD_ABOVE_LOW = 0.10; // alert if price <= 3M low * 1.10
-const CHECK_INTERVAL = '*/5 9-15 * * 1-5'; // every 5 min, Mon-Fri, 9AM-3PM
+const CHECK_INTERVAL = '*/5 9-15 * * 1-5'; // every 5 min, Mon-Fri, gated to 09:15-15:40 IST (continuous + closing auction)
 const COOLDOWN_HOURS = 24; // safety net if crossing state is lost
 const TRIGGER_COOLDOWN_HOURS = 48; // breakout live-confirm: at most once per 2 days per ticker+signal
 
@@ -1244,7 +1245,7 @@ async function main() {
   console.log(`Alert threshold: price <= 110% of 3M low.`);
   console.log(`Email: ${config.email_from} → ${config.email_to}`);
   console.log(`Cooldown: ${COOLDOWN_HOURS}h per stock`);
-  console.log(`Schedule: every 5 min, Mon-Fri, 9 AM – 3 PM IST\n`);
+  console.log(`Schedule: every 5 min, Mon-Fri, 09:15–15:30 IST continuous + 15:30–15:40 closing auction (NSE holidays skipped)\n`);
 
   // Show a few thresholds as examples
   stocks.slice(0, 5).forEach(s => {
@@ -1279,8 +1280,15 @@ async function main() {
     process.exit(0);
   }
 
-  // Schedule ongoing checks (local mode)
-  cron.schedule(CHECK_INTERVAL, () => runCheck(config, stocks), { timezone: 'Asia/Kolkata' });
+  // Schedule ongoing checks (local mode), gated to NSE continuous + closing auction (Dec 7, 2026 SEBI timings)
+  cron.schedule(CHECK_INTERVAL, () => {
+    const sess = getSessionState();
+    if (!sess.isLiveWindow) {
+      console.log(`[${sess.dateStr} ${String(sess.hour).padStart(2, '0')}:${String(sess.minute).padStart(2, '0')} IST] Outside live session (${sess.phase}) — skipping.`);
+      return;
+    }
+    return runCheck(config, stocks);
+  }, { timezone: 'Asia/Kolkata' });
   console.log('\nMonitor running. Press Ctrl+C to stop.');
 }
 

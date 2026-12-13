@@ -21,6 +21,7 @@ const { HUB_BACK_LINK } = require('./lib/hub-nav');
 const { fmtPrice, esc } = require('./lib/format');
 const stockActions = require('./lib/stock-actions');
 const { tickertapeUrl } = require('./lib/tickertape');
+const { loadSurveillance, isRestricted } = require('./lib/surveillance');
 
 const OUTPUT_PATH = path.join(__dirname, 'docs', 'action-desk.html');
 
@@ -48,13 +49,18 @@ function buildContextMaps() {
     if (r && r.ticker) invMap.set(r.ticker, r);
   }
 
-  const surv = loadJson('docs/surveillance.json', {});
+  const surv = loadSurveillance();
+  const survFresh = !!(surv && surv.ageHours != null && surv.ageHours <= 48);
   const asm = surv?.asm || {};
   const gsm = surv?.gsm || {};
   const fnoBan = new Set(Array.isArray(surv?.fnoBan) ? surv.fnoBan : []);
 
   const earnData = loadJson('docs/earnings-calendar.json', {});
   const earnStocks = earnData?.stocks || {};
+
+  function isSurvRestricted(ticker) {
+    return !!(surv && survFresh && isRestricted(surv, ticker));
+  }
 
   function riskFlags(ticker) {
     const flags = [];
@@ -68,7 +74,7 @@ function buildContextMaps() {
     return flags;
   }
 
-  return { bestPicks, bpMap, invMap, riskFlags };
+  return { bestPicks, bpMap, invMap, riskFlags, isSurvRestricted };
 }
 
 function badgeHtmlFor(ticker, { bpMap, invMap, riskFlags }) {
@@ -88,7 +94,7 @@ function badgeHtmlFor(ticker, { bpMap, invMap, riskFlags }) {
 }
 
 function pickShortTermSetups(triggersData, pricesMap, ctx) {
-  const { bpMap, invMap, riskFlags } = ctx;
+  const { bpMap, invMap, riskFlags, isSurvRestricted } = ctx;
   const liveList = (triggersData && Array.isArray(triggersData.triggers)) ? triggersData.triggers : [];
   const armedList = (triggersData && Array.isArray(triggersData.armed)) ? triggersData.armed : [];
 
@@ -102,6 +108,7 @@ function pickShortTermSetups(triggersData, pricesMap, ctx) {
   for (const r of combined) {
     if (!r || !r.ticker || seen.has(r.ticker)) continue;
     seen.add(r.ticker);
+    if (isSurvRestricted && isSurvRestricted(r.ticker)) continue;
 
     const livePrice = pricesMap[r.ticker]?.p ?? r.price ?? r.eodPrice ?? null;
     const pivot = r.pivot ?? r.entry ?? null;

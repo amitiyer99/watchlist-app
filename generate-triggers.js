@@ -27,13 +27,14 @@ const { appendOutcomes, todayIST } = require('./lib/outcomes');
 const { getMult } = require('./lib/weights');
 const { loadEarnings, earningsWithin } = require('./lib/earnings');
 const { loadSurveillance, getFlags, isRestricted } = require('./lib/surveillance');
+const { evaluateHygiene, loadHygieneContext, MIN_ADV20_INR, INST_ADV20_INR } = require('./lib/hygiene');
 const { loadDeals, hasRecentBulkBuy } = require('./lib/smartmoney');
 const EXT = require('./lib/extension');
 const { fmtPrice, fmtPct, esc } = require('./lib/format');
 const { reconcile } = require('./lib/live-prices');   // guards against bad-data price spikes
 
 const EARNINGS_BLACKOUT_DAYS = 5;   // no fresh entries within N days of results (gap risk)
-const MIN_ADV20 = 2e7;              // ₹2 Cr/day median traded value — below this slippage eats the edge
+const MIN_ADV20 = MIN_ADV20_INR;    // ₹5 Cr/day median traded value — Stage-1 liquidity floor
 const LIVE_STALE_HOURS = 3;         // live-prices.json older than this can't confirm a LIVE_BREAKOUT
 const SURV_STALE_HOURS = 48;        // surveillance.json older than this can't gate (lists change daily)
 // Hysteresis so live breakouts don't flicker on/off every 10-min refresh as price
@@ -162,11 +163,12 @@ function rideScore({ rsRating, volSurgeConfirmed, volSurgePct, stage2, vcpPass, 
   };
 }
 
-function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFresh, earningsData, surveillance, dealsData, regime, urlMap, watchTickers, prevMap, fundSet, marqueeSet, earnMap }) {
+function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFresh, earningsData, surveillance, dealsData, regime, urlMap, watchTickers, prevMap, fundSet, marqueeSet, earnMap, hygieneCtx }) {
   prevMap = prevMap || new Map();
   fundSet = fundSet || new Set();
   marqueeSet = marqueeSet || new Set();
   earnMap = earnMap || new Map();
+  hygieneCtx = hygieneCtx || { cashflowRows: {}, metaByTicker: new Map() };
   const apexMap   = new Map(apex.map(r => [r.ticker, r]));
   const mbfMap    = new Map(mbf.map(r  => [r.ticker, r]));
   const irMap     = new Map(ir.map(r   => [r.ticker, r]));
@@ -178,7 +180,7 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
 
   const triggers = [];
   const armedRaw = [];
-  let skippedEarnings = 0, skippedIlliquid = 0, skippedExtended = 0, skippedSurveillance = 0;
+  let skippedEarnings = 0, skippedIlliquid = 0, skippedExtended = 0, skippedSurveillance = 0, skippedHygiene = 0;
   for (const r of b2) {
     if (r.score == null || r.score < minScore) continue;
     // stage-2 stays a hard requirement. vcpPass does NOT reject here any more: it only
@@ -204,6 +206,18 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
     // trading curbs (100% margin, tight price bands) — breakout follow-through
     // is structurally impossible, so never trigger these.
     if (surveillance && isRestricted(surveillance, r.ticker)) { skippedSurveillance++; continue; }
+
+    // Stage-1 Governance & Cash-Flow Hygiene gate (pledge > 20%, ex-BFSI CFO/EBITDA < 0.70)
+    const hMeta = hygieneCtx.metaByTicker.get(r.ticker) || {};
+    const apexForH = apexMap.get(r.ticker) || {};
+    const hygiene = evaluateHygiene({
+      ticker: r.ticker,
+      sector: r.sector || apexForH.sector || hMeta.sector || '',
+      adv20: r.adv20,
+      promoterPledge: apexForH.promoterPledge ?? hMeta.promoterPledge ?? null,
+      cfoToEbitda: apexForH.cfoToEbitda ?? hMeta.cfoToEbitda ?? null,
+    }, { surveillance: null, cashflowRow: hygieneCtx.cashflowRows[r.ticker] || null });
+    if (hygiene.flags.highPledge || hygiene.flags.poorCashflow) { skippedHygiene++; continue; }
 
     const live = livePrices[r.ticker] || null;
     const livePx = live && typeof live.p === 'number' ? live.p : null;
@@ -298,6 +312,7 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
     // Smart-money marker: display only — deliberately NOT part of conviction
     // scoring (the learner will decide whether it predicts anything).
     if (hasRecentBulkBuy(dealsData, r.ticker)) tags.push({ k: 'BULK', v: '✓', cls: 'tag-bulk' });
+    if (r.adv20 != null && r.adv20 >= INST_ADV20_INR) tags.push({ k: 'LIQ', v: '10Cr+', cls: 'tag-mbf' });
 
     const breakoutScore = r.score;
     const apexScore     = apexRow ? apexRow.score : null;
@@ -401,6 +416,23 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
     return (b.conviction - a.conviction) || (b.rideScore - a.rideScore);
   });
 
+  // Enforce maxPctPerSector exposure cap (default 20%) across ranked triggers.
+  const sectorAlloc = new Map();
+  const sectorLimit = SIG_DEF.maxPctPerSector || 20;
+  for (const t of triggers) {
+    const sec = t.sector || 'Unknown';
+    const used = sectorAlloc.get(sec) || 0;
+    const desired = t.sizePct || 0;
+    const avail = Math.max(0, +(sectorLimit - used).toFixed(2));
+    if (desired > avail) {
+      t.rawSizePct = desired;
+      t.sizePct = avail;
+      t.sectorCapped = true;
+      t.tags.push({ k: 'SEC CAP', v: `${sectorLimit}%`, cls: 'tag-asm' });
+    }
+    sectorAlloc.set(sec, +(used + (t.sizePct || 0)).toFixed(2));
+  }
+
   // ── ARMED tier ──────────────────────────────────────────────────────────────
   // Same universe and same gates as tier 1, minus the same-day break. The buy level IS
   // the pivot, so the trade plan is computed from the pivot rather than from today's
@@ -460,8 +492,8 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
               : (b.pctToPivot ?? -999) - (a.pctToPivot ?? -999);
   });
 
-  if (skippedEarnings || skippedIlliquid || skippedExtended || skippedSurveillance) {
-    console.log(`  Gates: ${skippedEarnings} earnings-blackout, ${skippedIlliquid} illiquid (<₹${MIN_ADV20 / 1e7} Cr ADV), ${skippedExtended} too extended, ${skippedSurveillance} surveillance-restricted`);
+  if (skippedEarnings || skippedIlliquid || skippedExtended || skippedSurveillance || skippedHygiene) {
+    console.log(`  Gates: ${skippedEarnings} earnings-blackout, ${skippedIlliquid} illiquid (<₹${MIN_ADV20 / 1e7} Cr ADV), ${skippedExtended} too extended, ${skippedSurveillance} surveillance-restricted, ${skippedHygiene} pledge/cashflow-hygiene`);
   }
   console.log(`  Armed (passed everything except the break): ${armed.length} (${armed.filter(a => a.vcpPass).length} with a confirmed VCP base)`);
   return { triggers, armed };
@@ -652,6 +684,8 @@ function buildHtml({ triggers, armed = [], regime, generatedAt }) {
     ASM:    'Under NSE Additional Surveillance Measure — the exchange flagged unusual price/volume activity (ST = short-term, LT = long-term, higher stage = tighter curbs like extra margins and price bands). Still tradeable, but expect volatility and slower fills. Worse cases (LT stage ≥2, any GSM) are filtered off this page entirely.',
     'F&O BAN': 'In the NSE F&O ban list — open derivative positions crossed 95% of the market-wide limit. Cash-market buying is still allowed, but expect sharp, forced-unwinding moves while the ban lasts.',
     BULK:   'A bulk/block deal BUY was disclosed on NSE in the last 30 days — institutional money entered. Display only; it does not change the conviction score.',
+    LIQ:    'Institutional liquidity tier (20-day ADTV ≥ ₹10 Cr/day).',
+    'SEC CAP': `Sector exposure cap (${SIG_DEF.maxPctPerSector || 20}%) reached across higher-ranked triggers in the same sector; suggested position size is trimmed to remaining headroom.`,
   };
   const TIER_TIPS = {
     Elite:    'Conviction ≥90 — technical, fundamental and multiple screeners all agree. Highest confidence tier.',
@@ -1036,9 +1070,10 @@ async function main() {
   const prevTriggers = (prevPayload && Array.isArray(prevPayload.triggers)) ? prevPayload.triggers : [];
   const prevMap = new Map(prevTriggers.map(t => [t.ticker, t]));
 
+  const hygieneCtx = loadHygieneContext(DOCS);
   const { triggers, armed } = buildTriggers({
     b2: b2Raw, apex, mbf, ir, creamy, rocket, livePrices, liveFresh, earningsData,
-    surveillance, dealsData, regime, urlMap, watchTickers, prevMap, fundSet, marqueeSet, earnMap,
+    surveillance, dealsData, regime, urlMap, watchTickers, prevMap, fundSet, marqueeSet, earnMap, hygieneCtx,
   });
 
   // List-diff: compare against the snapshot this run is about to overwrite so
