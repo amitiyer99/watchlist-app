@@ -29,6 +29,8 @@ const { loadEarnings, earningsWithin } = require('./lib/earnings');
 const { loadSurveillance, getFlags, isRestricted } = require('./lib/surveillance');
 const { evaluateHygiene, loadHygieneContext, MIN_ADV20_INR, INST_ADV20_INR } = require('./lib/hygiene');
 const { loadDeals, hasRecentBulkBuy } = require('./lib/smartmoney');
+const { loadDelivery, getDelivery } = require('./lib/delivery');
+const { loadSectorTrends, evaluateSectorWind } = require('./lib/sector-wind');
 const EXT = require('./lib/extension');
 const { fmtPrice, fmtPct, esc } = require('./lib/format');
 const { reconcile } = require('./lib/live-prices');   // guards against bad-data price spikes
@@ -174,6 +176,8 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
   const irMap     = new Map(ir.map(r   => [r.ticker, r]));
   const creamyMap = new Map(creamy.map(r => [r.ticker, r]));
   const rocketMap = new Map(rocket.map(r => [r.ticker, r]));
+  const deliveryData = loadDelivery();
+  const sectorTrends = loadSectorTrends();
 
   const isBear = !!regime.isBearMarket;
   const minScore = isBear ? 70 : 55;
@@ -260,6 +264,15 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
     // the armed tier flagged as broken-out-but-unconfirmed.
     if (!r.vcpPass) { armedRaw.push({ ...r, _brokeNoVcp: true }); continue; }
 
+    // Delivery confirmation gate on VOL_SURGE / LIVE_BREAKOUT: when delivery data is
+    // available for the stock, demote intraday spikes lacking delivery accumulation to ARMED.
+    const deliv = getDelivery(deliveryData, r.ticker);
+    const hasDeliveryConfirm = deliv.deliverySurge || (deliv.avg20d > 0 && deliv.deliveryPct != null && deliv.deliveryPct >= deliv.avg20d * 1.15);
+    if ((signalType === 'VOL_SURGE' || signalType === 'LIVE_BREAKOUT') && deliv.deliveryPct != null && !hasDeliveryConfirm) {
+      armedRaw.push({ ...r, _lowDelivery: true });
+      continue;
+    }
+
     // For a 200-DMA reclaim the reference ("pivot") is the 200-DMA line, not the base
     // high — that's what the stop sits under and what "too extended" is measured from.
     const planPivot = (signalType === 'DMA200_RECLAIM' && r.s200 != null) ? r.s200 : r.pivot;
@@ -277,7 +290,9 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
     if (!plan.meetsRR) continue;                     // real filter when structTarget exists
     if (plan.tooExtended) { skippedExtended++; continue; } // don't chase entries far above pivot
 
-    const sizePct = suggestSizePct({ entry: plan.entry, stop: plan.stop });
+    let sizePct = suggestSizePct({ entry: plan.entry, stop: plan.stop });
+    const wind = evaluateSectorWind({ ticker: r.ticker, sector: r.sector }, sectorTrends);
+    if (sizePct != null && wind.wind === 'HEADWIND') sizePct = +(sizePct * 0.5).toFixed(2);
 
     // Confluence tags
     const apexRow = apexMap.get(r.ticker);
@@ -388,9 +403,16 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
       stop:      plan.stop,
       target:    plan.target,
       targetKind: plan.targetKind,
+      exitMode:  plan.exitMode,
+      trailAtrMult: plan.trailAtrMult,
+      runnerTarget: plan.runnerTarget,
       rr:        plan.rr,
       riskPct:   plan.riskPct,
       sizePct,
+      deliverySurge: deliv.deliverySurge,
+      deliveryPct: deliv.deliveryPct,
+      sectorWind: wind.wind,
+      sectorWindScore: wind.score,
       atr14:     r.atr14,
       atrPct:    r.atrPct,
       extPct:    +extPct.toFixed(1),
@@ -413,6 +435,9 @@ function buildTriggers({ b2, apex, mbf, ir, creamy, rocket, livePrices, liveFres
     const ra = SIGNAL_RANK[a.signalType] ?? 9;
     const rb = SIGNAL_RANK[b.signalType] ?? 9;
     if (ra !== rb) return ra - rb;
+    const wa = a.sectorWind === 'TAILWIND' ? 0 : (a.sectorWind === 'HEADWIND' ? 2 : 1);
+    const wb = b.sectorWind === 'TAILWIND' ? 0 : (b.sectorWind === 'HEADWIND' ? 2 : 1);
+    if (wa !== wb) return wa - wb;
     return (b.conviction - a.conviction) || (b.rideScore - a.rideScore);
   });
 

@@ -70,6 +70,7 @@ run_optional generate-fiidii.js   # rebuild FII/DII page (trend/price fresh; dea
 run_optional generate-investors.js # marquee-investor holdings page (reads sidecar fetched locally)
 run_optional generate-sniper.js   # proven-signal shortlist (reads triggers.json — must run after triggers)
 run_optional generate-action-desk.js # focused daily execution desk (reads sidecars)
+run_optional generate-cockpit.js     # portfolio heat & exit cockpit (reads sidecars)
 run_optional generate-special.js  # fixed-list special-stock dashboards (Yahoo bars + headlines)
 
 # Phase 5 — email / exit alerts (non-fatal)
@@ -88,7 +89,7 @@ for f in \
   docs/triggers.html docs/triggers.json \
   docs/bestpicks.html docs/bestpicks-tickers.json \
   docs/rocket.html docs/rocket-tickers.json docs/rocket-diagnostics.json \
-  docs/fiidii.html docs/sniper.html docs/action-desk.html docs/investors.html \
+  docs/fiidii.html docs/sniper.html docs/action-desk.html docs/cockpit.html docs/investors.html \
   docs/special.html docs/special-data.json \
   docs/apex-tickers.json docs/creamy-tickers.json docs/multibagger-tickers.json \
   docs/indianresearch-tickers.json \

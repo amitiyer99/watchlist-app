@@ -17,7 +17,7 @@ const fs   = require('fs');
 const path = require('path');
 const { makeClient, history } = require('./lib/yahoo');   // history() uses chart(); .historical() is deprecated and silently returns nothing
 const yf   = makeClient();
-const { writeRegime } = require('./lib/regime');
+const { loadRegime, writeRegime } = require('./lib/regime');
 const EX = require('./lib/exchange'); // NSE .NS / BSE .BO — a hardcoded '.NS' 404s silently for BSE-only names
 
 // ─── Paths ─────────────────────────────────────────────────────────────────────
@@ -1567,8 +1567,11 @@ async function main(){
   const regime=computeMarketRegime(benchBars);
   const{isBearMarket}=regime;
   console.log(`Market regime: ${isBearMarket?'🐻 BEAR':'🐂 BULL'} | Nifty ${regime.price?regime.price.toFixed(0):'—'} vs EMA26 ${regime.ema26||'—'} | 22D ${regime.ret22D!=null?(regime.ret22D>=0?'+':'')+regime.ret22D+'%':'—'}`);
-  // Persist regime to docs/regime.json so triggers / monitor / other generators can gate decisions on it
-  try { writeRegime(regime); } catch (e) { console.warn('regime.json write failed:', e.message); }
+  // Persist regime only if V2 snapshot from generate-regime.js is absent/degraded
+  try {
+    const existing = loadRegime();
+    if (!existing || existing.degraded || existing.version !== 2) writeRegime(regime);
+  } catch (e) { console.warn('regime.json write failed:', e.message); }
 
   // Back-fill if first run
   await backfillIfNeeded(history,allBars,benchBars);

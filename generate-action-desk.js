@@ -249,6 +249,8 @@ function renderHtml() {
 
   const extBuckets = Array.isArray(scoreLab.globalExtension) ? scoreLab.globalExtension : [];
   const screeners = scoreLab.screeners || {};
+  const tvLab = screeners.trendingvalue || {};
+  const tvDemote = tvLab.medianAlpha != null && tvLab.medianAlpha < 0;
 
   const shortTermRows = shortTerm.length ? shortTerm.map(s => {
     const riskPerShare = Math.max(0.01, s.entry - s.stop);
@@ -433,6 +435,7 @@ function renderHtml() {
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       ${HUB_BACK_LINK}
+      <a href="cockpit.html" class="back-link" style="color:var(--pos)">Portfolio Cockpit</a>
       <a href="playbook.html" class="back-link" style="color:var(--warn)">Playbook Guide</a>
       <a href="bestpicks.html" class="back-link" style="color:var(--text)">Best Picks</a>
     </div>
@@ -506,8 +509,11 @@ function renderHtml() {
     </section>
 
     <section class="card">
-      <h2><span>Trending Value (Quality + Valuation)</span></h2>
-      <div class="hint">High-ROCE / ROE names ranked by composite value + momentum.</div>
+      <h2>
+        <span>Trending Value (Quality + Valuation)</span>
+        ${tvDemote ? `<span class="pill neg" title="20d ledger median alpha is negative — treat as research shortlist only">&#x26A0; DEMOTE (${tvLab.medianAlpha}% &alpha;)</span>` : ''}
+      </h2>
+      <div class="hint">${tvDemote ? '<strong>Research shortlist only:</strong> 20d ledger shows negative median alpha vs Nifty. Cross-check quality &amp; timing before buying.' : 'High-ROCE / ROE names ranked by composite value + momentum.'}</div>
       <div style="overflow-x:auto">
         <table>
           <thead>
