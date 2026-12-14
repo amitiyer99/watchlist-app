@@ -1,0 +1,46 @@
+name: Weekly Strategy
+
+on:
+  schedule:
+    # Every Sunday at 12:00 UTC (17:30 IST) for weekend review before Monday open
+    - cron: '0 12 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: master-data-push
+  cancel-in-progress: false
+
+jobs:
+  weekly-strategy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Sync to latest master
+        run: bash scripts/ci-sync-master.sh
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Run weekly stock-picking strategy
+        run: |
+          node generate-bestpicks.js
+          node weekly-strategy.js
+
+      - name: Commit and push weekly strategy outputs
+        run: |
+          for f in docs/bestpicks.html docs/bestpicks-tickers.json docs/weekly-strategy.html docs/weekly-strategy.json; do
+            [ -f "$f" ] && git add -f "$f" || true
+          done
+          bash scripts/ci-git-push.sh "data: weekly strategy $(date -u +%Y-%m-%d)"

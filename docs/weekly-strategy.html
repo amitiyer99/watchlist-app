@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Stock-Picking Strategy — Indian Equity Stock Picker</title>
+<style>
+  :root{--bg:#0b0f17;--card:#121826;--bd:#1f2937;--tx:#e5e7eb;--dim:#9ca3af;--ac:#00d4aa;}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,sans-serif;padding:20px}
+  .wrap{max-width:1200px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .back-link{padding:6px 12px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-weight:600}
+  .banner{background:var(--card);border:1px solid var(--bd);border-left:4px solid #eab308;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .k{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:.05em}
+  .v{font-size:15px;font-weight:700;margin-top:2px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;color:var(--dim);background:#0f1522}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .dim,.sub{color:var(--dim);font-size:12px}
+  .stock-link{color:#fff;font-weight:700;text-decoration:none} .stock-link:hover{color:var(--ac)}
+  .tags{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+  .tag{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:600}
+  .tag-ok{background:rgba(34,197,94,.15);color:#22c55e}
+  .tag-hi{background:rgba(0,212,170,.15);color:var(--ac)}
+  .tag-warn{background:rgba(234,179,8,.15);color:#eab308}
+  .tag-dim{background:rgba(156,163,175,.12);color:var(--dim)}
+  .foot{margin-top:16px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 style="margin:0;font-size:22px">Weekly Stock-Picking Strategy</h1>
+      <div class="sub">Powered by Google Drive skill <code>indian-equity-stock-picker</code> · Updated 2026-12-14T05:57:44.306Z · Skill synced</div>
+    </div>
+    <a href="hub.html" class="back-link" style="color:var(--ac);border-color:rgba(0,212,170,.45)">&#x1F3E0; Site Index</a>
+  </div>
+  <div class="banner">
+    <div><div class="k">Stage 4 Regime</div><div class="v" style="color:#eab308">Choppy / Transitional</div></div>
+    <div><div class="k">Gross Exposure</div><div class="v">70–85% Equity (Tighter Stops)</div></div>
+    <div><div class="k">Factor Tilt</div><div class="v">Quality + Value Large-Caps</div></div>
+    <div><div class="k">Stage 1 Hygiene Gates</div><div class="v">897 passed / 1035 universe</div><div class="sub">0 ASM/GSM · 20 &lt;₹5Cr ADTV · 118 vetoed</div></div>
+  </div>
+  <table>
+    <thead><tr>
+      <th class="num">#</th><th>Stock &amp; Setup</th><th class="num">LTP</th>
+      <th class="num">Weekly Score</th><th class="num">4-Factor Z (Q/V/M/LV)</th>
+      <th class="num">2.5× ATR Stop</th><th class="num">Size% / ADTV</th>
+    </tr></thead>
+    <tbody><tr>
+      <td class="num dim">1</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/indo-count-industries-ICNT" target="_blank" rel="noopener">Indo Count Industries Ltd</a>
+        <div class="sub">ICIL · Consumer Discretionary</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹683.45</td>
+      <td class="num"><strong>72.8</strong><div class="sub">Master 75/100</div></td>
+      <td class="num">+0.83
+        <div class="sub">Q:1.8 V:0.0 M:0.9 LV:0.0</div>
+      </td>
+      <td class="num">₹612.54<div class="sub">2.5× ATR (4.15%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹72.8Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">2</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/shukra-pharmaceuticals-SHUK" target="_blank" rel="noopener">Shukra Medtech Limited</a>
+        <div class="sub">SHUKRAMED · Health Care</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span> <span class="tag tag-hi">Deliv Surge</span></div>
+      </td>
+      <td class="num">₹105.61</td>
+      <td class="num"><strong>72.7</strong><div class="sub">Master 83/100</div></td>
+      <td class="num">+0.42
+        <div class="sub">Q:0.0 V:0.0 M:1.4 LV:0.0</div>
+      </td>
+      <td class="num">₹97.69<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">3</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/shadowfax-technologies-SHADO" target="_blank" rel="noopener">Shadowfax Technologies Limited</a>
+        <div class="sub">SHADOWFAX · Industrials</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹309.60</td>
+      <td class="num"><strong>72.3</strong><div class="sub">Master 79/100</div></td>
+      <td class="num">+0.51
+        <div class="sub">Q:0.0 V:0.0 M:1.7 LV:0.0</div>
+      </td>
+      <td class="num">₹280.03<div class="sub">2.5× ATR (3.82%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹122.0Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">4</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/welspun-india-WLSP" target="_blank" rel="noopener">Welspun Living Ltd</a>
+        <div class="sub">WELSPUNLIV · Consumer Discretionary</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹290.95</td>
+      <td class="num"><strong>70.5</strong><div class="sub">Master 72/100</div></td>
+      <td class="num">+0.73
+        <div class="sub">Q:1.3 V:0.0 M:1.1 LV:0.0</div>
+      </td>
+      <td class="num">₹263.24<div class="sub">2.5× ATR (3.81%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹148.9Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">5</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/john-cockerill-india-FLA" target="_blank" rel="noopener">John Cockerill India Ltd</a>
+        <div class="sub">COCKERILL · Industrials</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹8,112.00</td>
+      <td class="num"><strong>69.8</strong><div class="sub">Master 85/100</div></td>
+      <td class="num">+0.30
+        <div class="sub">Q:0.0 V:0.0 M:1.0 LV:0.0</div>
+      </td>
+      <td class="num">₹7,503.60<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">6</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/multi-commodity-exchange-of-india-MCEI" target="_blank" rel="noopener">Multi Commodity Exchange of India Limited</a>
+        <div class="sub">MCX · Financials</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹4,106.50</td>
+      <td class="num"><strong>68.8</strong><div class="sub">Master 67/100</div></td>
+      <td class="num">+0.84
+        <div class="sub">Q:2.0 V:-0.2 M:1.0 LV:0.0</div>
+      </td>
+      <td class="num">₹3,771.82<div class="sub">2.5× ATR (3.26%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹914.5Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">7</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/bliss-gvs-pharma-BLIS" target="_blank" rel="noopener">Bliss GVS Pharma Ltd</a>
+        <div class="sub">BLISSGVS · Health Care</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹709.35</td>
+      <td class="num"><strong>68.7</strong><div class="sub">Master 65/100</div></td>
+      <td class="num">+0.96
+        <div class="sub">Q:1.5 V:0.0 M:1.7 LV:0.0</div>
+      </td>
+      <td class="num">₹631.32<div class="sub">2.5× ATR (4.4%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹10.3Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">8</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/hindustan-oil-exploration-company-HOEX" target="_blank" rel="noopener">Hindustan Oil Exploration Company Ltd</a>
+        <div class="sub">HINDOILEXP · Energy</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹220.39</td>
+      <td class="num"><strong>68.3</strong><div class="sub">Master 82/100</div></td>
+      <td class="num">+0.31
+        <div class="sub">Q:0.0 V:0.0 M:1.0 LV:0.0</div>
+      </td>
+      <td class="num">₹203.86<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">9</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/tourism-finance-corporation-of-india-TFCI" target="_blank" rel="noopener">Tourism Finance Corporation of India Ltd</a>
+        <div class="sub">TFCILTD · Financials</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹165.64</td>
+      <td class="num"><strong>68.3</strong><div class="sub">Master 70/100</div></td>
+      <td class="num">+0.57
+        <div class="sub">Q:0.0 V:0.0 M:1.9 LV:0.0</div>
+      </td>
+      <td class="num">₹157.44<div class="sub">2.5× ATR (1.98%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹114.7Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">10</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/one-point-one-solutions-ONEP" target="_blank" rel="noopener">One Point One Solutions Ltd</a>
+        <div class="sub">ONEPOINT · Information Technology</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹91.70</td>
+      <td class="num"><strong>67.8</strong><div class="sub">Master 80/100</div></td>
+      <td class="num">+0.38
+        <div class="sub">Q:0.0 V:0.0 M:1.3 LV:0.0</div>
+      </td>
+      <td class="num">₹84.82<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">11</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/nephrocare-health-services-NEPHR" target="_blank" rel="noopener">Nephrocare Health Services Ltd</a>
+        <div class="sub">NEPHROPLUS · Health Care</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span> <span class="tag tag-hi">Deliv Surge</span> <span class="tag tag-warn">ADTV &lt;10Cr</span></div>
+      </td>
+      <td class="num">₹676.60</td>
+      <td class="num"><strong>67.2</strong><div class="sub">Master 64/100</div></td>
+      <td class="num">+0.43
+        <div class="sub">Q:0.9 V:0.0 M:0.5 LV:0.0</div>
+      </td>
+      <td class="num">₹629.24<div class="sub">2.5× ATR (2.8%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹6.0Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">12</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/bse-BSEL" target="_blank" rel="noopener">BSE Ltd</a>
+        <div class="sub">BSE · Financials</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹4,085.00</td>
+      <td class="num"><strong>67.1</strong><div class="sub">Master 65/100</div></td>
+      <td class="num">+0.75
+        <div class="sub">Q:1.8 V:-0.1 M:0.8 LV:0.0</div>
+      </td>
+      <td class="num">₹3,787.82<div class="sub">2.5× ATR (2.91%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹1392.2Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">13</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/bls-polymers-BLSP" target="_blank" rel="noopener">BLS Polymers Limited</a>
+        <div class="sub">BLSPOLY · Materials</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span> <span class="tag tag-hi">Deliv Surge</span></div>
+      </td>
+      <td class="num">₹308.20</td>
+      <td class="num"><strong>67.0</strong><div class="sub">Master 78/100</div></td>
+      <td class="num">+0.00
+        <div class="sub">Q:0.0 V:0.0 M:0.0 LV:0.0</div>
+      </td>
+      <td class="num">₹285.08<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">14</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/shreeji-shipping-global-SHREG" target="_blank" rel="noopener">Shreeji Shipping Global Ltd</a>
+        <div class="sub">SHREEJISPG · Industrials</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹918.30</td>
+      <td class="num"><strong>66.7</strong><div class="sub">Master 70/100</div></td>
+      <td class="num">+0.36
+        <div class="sub">Q:-0.8 V:0.0 M:1.9 LV:0.0</div>
+      </td>
+      <td class="num">₹873.30<div class="sub">2.5× ATR (1.96%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹61.5Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">15</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/shalimar-paints-SHLP" target="_blank" rel="noopener">Shalimar Paints Ltd</a>
+        <div class="sub">SHALPAINTS · Materials</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹134.92</td>
+      <td class="num"><strong>64.1</strong><div class="sub">Master 72/100</div></td>
+      <td class="num">+0.42
+        <div class="sub">Q:0.0 V:0.0 M:1.4 LV:0.0</div>
+      </td>
+      <td class="num">₹124.80<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">16</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/gocl-corp-GOCL" target="_blank" rel="noopener">Gocl Corporation Ltd</a>
+        <div class="sub">GOCLCORP · Materials</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹311.55</td>
+      <td class="num"><strong>64.0</strong><div class="sub">Master 67/100</div></td>
+      <td class="num">+0.73
+        <div class="sub">Q:2.4 V:0.0 M:0.0 LV:0.0</div>
+      </td>
+      <td class="num">₹288.18<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">17</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/pvr-PVRL" target="_blank" rel="noopener">PVR INOX Ltd</a>
+        <div class="sub">PVRINOX · Communication Services</div>
+        <div class="tags"><span class="tag tag-ok">Stage-2</span></div>
+      </td>
+      <td class="num">₹1,677.00</td>
+      <td class="num"><strong>63.8</strong><div class="sub">Master 64/100</div></td>
+      <td class="num">+0.37
+        <div class="sub">Q:0.4 V:0.0 M:0.8 LV:0.0</div>
+      </td>
+      <td class="num">₹1,539.07<div class="sub">2.5× ATR (3.29%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">₹119.7Cr</div></td>
+    </tr>
+<tr>
+      <td class="num dim">18</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/avadh-sugar-and-energy-AVAD" target="_blank" rel="noopener">Avadh Sugar &amp; Energy Ltd</a>
+        <div class="sub">AVADHSUGAR · Consumer Staples</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹959.30</td>
+      <td class="num"><strong>63.0</strong><div class="sub">Master 70/100</div></td>
+      <td class="num">+0.40
+        <div class="sub">Q:0.0 V:0.0 M:1.3 LV:0.0</div>
+      </td>
+      <td class="num">₹887.35<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">19</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/india-nippon-electricals-INEL" target="_blank" rel="noopener">India Nippon Electricals Ltd</a>
+        <div class="sub">INDNIPPON · Consumer Discretionary</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹1,191.20</td>
+      <td class="num"><strong>63.0</strong><div class="sub">Master 72/100</div></td>
+      <td class="num">+0.27
+        <div class="sub">Q:0.0 V:0.0 M:0.9 LV:0.0</div>
+      </td>
+      <td class="num">₹1,101.86<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr>
+<tr>
+      <td class="num dim">20</td>
+      <td>
+        <a class="stock-link" href="https://www.tickertape.in/stocks/dalmia-bharat-sugar-and-industries-DLMI" target="_blank" rel="noopener">Dalmia Bharat Sugar and Industries Ltd</a>
+        <div class="sub">DALMIASUG · Consumer Staples</div>
+        <div class="tags"><span class="tag tag-dim">Base/Forming</span></div>
+      </td>
+      <td class="num">₹538.45</td>
+      <td class="num"><strong>62.6</strong><div class="sub">Master 70/100</div></td>
+      <td class="num">+0.34
+        <div class="sub">Q:0.0 V:0.0 M:1.1 LV:0.0</div>
+      </td>
+      <td class="num">₹498.07<div class="sub">2.5× ATR (3%)</div></td>
+      <td class="num"><strong>8%</strong><div class="sub">—</div></td>
+    </tr></tbody>
+  </table>
+  <div class="foot">Quantitative research output only — not SEBI-registered investment advice. Sector cap: ≤25%, max single stock: ≤8%.</div>
+</div>
+</body>
+</html>
