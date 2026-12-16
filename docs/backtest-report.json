@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T09:26:16.202Z",
+  "generatedAt": "2026-12-16T21:12:28.565Z",
   "config": {
     "pivotLookback": 30,
     "volLookback": 50,
@@ -7,72 +7,102 @@
     "nearHighPct": 0.75,
     "highLookback": 252,
     "stopAtrMult": 2,
-    "targetRRMult": 1.485,
+    "targetRRMult": 1.495,
     "atrN": 14,
     "maxHoldDays": 40,
     "warmupBars": 252
   },
-  "splitDate": "2025-12-02",
+  "splitDate": "2025-12-16",
   "universe": {
     "requested": 200,
-    "tested": 183
+    "tested": 187
   },
   "overall": {
-    "trades": 327,
-    "winRate": 44.6,
-    "avgR": 0.085,
-    "medianR": -0.429,
-    "profitFactor": 1.17,
-    "avgHoldDays": 14.2,
-    "expectancyR": 0.085
+    "trades": 309,
+    "winRate": 41.4,
+    "avgR": -0.078,
+    "grossAvgR": 0.002,
+    "medianR": -0.91,
+    "profitFactor": 0.87,
+    "avgHoldDays": 15.3,
+    "expectancyR": -0.078,
+    "maxDrawdownR": 43.7,
+    "sharpe": -0.28,
+    "calmar": -0.03,
+    "deflatedSharpe": 0.121
   },
   "train": {
-    "trades": 146,
-    "winRate": 37,
-    "avgR": -0.104,
-    "medianR": -1,
-    "profitFactor": 0.83,
-    "avgHoldDays": 16.1,
-    "expectancyR": -0.104
+    "trades": 147,
+    "winRate": 38.1,
+    "avgR": -0.133,
+    "grossAvgR": -0.044,
+    "medianR": -1.049,
+    "profitFactor": 0.79,
+    "avgHoldDays": 17.1,
+    "expectancyR": -0.133,
+    "maxDrawdownR": 35.26,
+    "sharpe": -0.44,
+    "calmar": -0.06,
+    "deflatedSharpe": 0.092
   },
   "test": {
-    "trades": 181,
-    "winRate": 50.8,
-    "avgR": 0.237,
-    "medianR": 0.142,
-    "profitFactor": 1.56,
-    "avgHoldDays": 12.7,
-    "expectancyR": 0.237
+    "trades": 162,
+    "winRate": 44.4,
+    "avgR": -0.029,
+    "grossAvgR": 0.044,
+    "medianR": -0.39,
+    "profitFactor": 0.95,
+    "avgHoldDays": 13.7,
+    "expectancyR": -0.029,
+    "maxDrawdownR": 21.93,
+    "sharpe": -0.11,
+    "calmar": -0.02,
+    "deflatedSharpe": 0.375
   },
   "byYear": {
     "2024": {
-      "trades": 54,
-      "winRate": 29.6,
-      "avgR": -0.261,
-      "medianR": -1,
-      "profitFactor": 0.62,
-      "avgHoldDays": 16,
-      "expectancyR": -0.261
+      "trades": 42,
+      "winRate": 21.4,
+      "avgR": -0.539,
+      "grossAvgR": -0.455,
+      "medianR": -1.055,
+      "profitFactor": 0.33,
+      "avgHoldDays": 17.7,
+      "expectancyR": -0.539,
+      "maxDrawdownR": 27.01,
+      "sharpe": -2.08,
+      "calmar": -0.28,
+      "deflatedSharpe": 0.005
     },
     "2025": {
-      "trades": 98,
-      "winRate": 42.9,
-      "avgR": 0.029,
-      "medianR": -1,
-      "profitFactor": 1.05,
-      "avgHoldDays": 15.7,
-      "expectancyR": 0.029
+      "trades": 110,
+      "winRate": 44.5,
+      "avgR": 0.024,
+      "grossAvgR": 0.115,
+      "medianR": -1.047,
+      "profitFactor": 1.04,
+      "avgHoldDays": 16.6,
+      "expectancyR": 0.024,
+      "maxDrawdownR": 12.27,
+      "sharpe": 0.08,
+      "calmar": 0.03,
+      "deflatedSharpe": 0.581
     },
     "2026": {
-      "trades": 175,
-      "winRate": 50.3,
-      "avgR": 0.223,
-      "medianR": 0.037,
-      "profitFactor": 1.52,
-      "avgHoldDays": 12.8,
-      "expectancyR": 0.223
+      "trades": 157,
+      "winRate": 44.6,
+      "avgR": -0.027,
+      "grossAvgR": 0.046,
+      "medianR": -0.263,
+      "profitFactor": 0.95,
+      "avgHoldDays": 13.7,
+      "expectancyR": -0.027,
+      "maxDrawdownR": 19.7,
+      "sharpe": -0.1,
+      "calmar": -0.02,
+      "deflatedSharpe": 0.385
     }
   },
   "survivorshipNote": "Universe = current breakout2-data.json tickers; delisted names absent (optimistic bias).",
-  "tradeCount": 327
+  "tradeCount": 309
 }
